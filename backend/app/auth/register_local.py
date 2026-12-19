@@ -33,7 +33,7 @@ def _migration_ready() -> bool:
     try:
         with get_engine().connect() as connection:
             versions = connection.execute(text("SELECT version_num FROM public.alembic_version")).scalars().all()
-        return versions == ["20261013_0010"]
+        return versions in (["20261013_0010"], ["20261219_0011"])
     except Exception:
         return False
 

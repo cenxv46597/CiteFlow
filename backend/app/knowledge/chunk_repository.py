@@ -1,4 +1,4 @@
-"""在一个事务中保存文档的整批切块，同配置重试复用已有结果。"""
+"""在一个事务中保存文档的整批切块，支持 character-v1 与 structure-v2，同配置重试幂等复用。"""
 
 from uuid import UUID
 
@@ -7,9 +7,10 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Chunk, Document
 from app.knowledge.chunking import (
-    CHUNKING_VERSION,
+    ChunkingStrategy,
     DEFAULT_CHUNK_OVERLAP,
     DEFAULT_CHUNK_SIZE,
+    chunking_version_for,
     split_text,
 )
 from app.knowledge.document_text import read_document_text
@@ -52,19 +53,19 @@ def persist_document_chunks(
     *,
     chunk_size: int = DEFAULT_CHUNK_SIZE,
     overlap: int = DEFAULT_CHUNK_OVERLAP,
+    strategy: ChunkingStrategy = "character",
 ) -> list[Chunk]:
     """调用方提供无活动事务的会话；本函数负责整批提交或回滚。
 
     同一文档只保留一套配置。文件由上传流程保存后保持不变；字符位置
     对应 read_document_text 返回的解析文本，不对应原始文件的字节位置。
     """
-    # 复用纯函数的参数验证，在获取数据库锁前拒绝无效参数。
-    split_text(document_id, "", chunk_size=chunk_size, overlap=overlap)
+    split_text(document_id, "", chunk_size=chunk_size, overlap=overlap, strategy=strategy)
     if chunk_size > MAX_PERSISTED_CHUNK_SIZE:
         raise ChunkingLimitError("块长度超过数据库整数范围")
+    version = chunking_version_for(strategy)
 
     with session.begin():
-        # 即使尚无 Chunk 行，也能用已存在的文档行串行化两个首次请求。
         document = session.scalar(
             select(Document).where(Document.id == document_id).with_for_update()
         )
@@ -79,7 +80,7 @@ def persist_document_chunks(
             )
         )
         saved_config = (document.chunking_version, document.chunk_size, document.chunk_overlap)
-        requested_config = (CHUNKING_VERSION, chunk_size, overlap)
+        requested_config = (version, chunk_size, overlap)
         if saved_config != (None, None, None):
             if saved_config != requested_config:
                 raise ChunkingConflictError("已有切块使用不同参数或算法版本")
@@ -95,7 +96,6 @@ def persist_document_chunks(
             raise ChunkSourceError("无法读取文档的解析文本") from exc
         if "\x00" in text:
             raise ChunkSourceError("解析文本包含数据库不支持的空字符")
-        # 先估算再构造列表；高重叠既可能增加块数，也可能放大总文本量。
         step = chunk_size - overlap
         chunk_count = 1 + max(0, (len(text) - chunk_size + step - 1) // step)
         total_characters = len(text) + (chunk_count - 1) * overlap
@@ -104,9 +104,16 @@ def persist_document_chunks(
             or total_characters > MAX_CHUNK_CHARACTERS_PER_DOCUMENT
         ):
             raise ChunkingLimitError("切块数量或总文本量超过单次处理上限")
-        text_chunks = split_text(document_id, text, chunk_size=chunk_size, overlap=overlap)
+        text_chunks = split_text(
+            document_id, text, chunk_size=chunk_size, overlap=overlap, strategy=strategy
+        )
         if not text_chunks:
             raise ChunkSourceError("解析文本为空，无法切块")
+        if (
+            len(text_chunks) > MAX_CHUNKS_PER_DOCUMENT
+            or sum(len(c.content) for c in text_chunks) > MAX_CHUNK_CHARACTERS_PER_DOCUMENT
+        ):
+            raise ChunkingLimitError("切块数量或总文本量超过单次处理上限")
 
         chunks = [
             Chunk(
@@ -115,13 +122,13 @@ def persist_document_chunks(
                 content=chunk.content,
                 start_char=chunk.start_char,
                 end_char=chunk.end_char,
+                section_path=chunk.section_path,
             )
             for chunk in text_chunks
         ]
         session.add_all(chunks)
         document.chunk_size = chunk_size
         document.chunk_overlap = overlap
-        document.chunking_version = CHUNKING_VERSION
+        document.chunking_version = version
         session.flush()
-        # 离开 begin 上下文后才提交成功；异常会撤销配置和全部文本块。
         return chunks

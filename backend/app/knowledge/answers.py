@@ -1,6 +1,7 @@
 """把检索结果作为证据生成答案，并核对模型引用的真实出处。"""
 
 from dataclasses import dataclass
+import re
 from uuid import UUID
 
 from pydantic import ValidationError
@@ -25,6 +26,8 @@ from app.providers.generation import (
 
 
 ABSTENTION_MESSAGE = "目前检索到的资料不足以确认这个问题的答案。"
+MIN_PARTIAL_QUOTE_SUBSTANTIVE_CHARS = 4
+MIN_PARTIAL_QUOTE_LEXICAL_CHARS = 2
 
 
 @dataclass(frozen=True, slots=True)
@@ -46,31 +49,102 @@ class AnswerResult:
     reranking: RerankTrace | None = None
 
 
+def _substantive_counts(text: str) -> tuple[int, int]:
+    """返回 (字母数字汉字总数, 非纯数字的文字字符数)，用于拦截短词或纯数字伪造引用。"""
+    alnum_count = sum(1 for ch in text if ch.isalnum())
+    lexical_count = sum(1 for ch in text if ch.isalpha())
+    return alnum_count, lexical_count
+
+
+def _locate_quote_span(content: str, quote: str) -> tuple[int, int] | None:
+    """优先精确子串匹配；若因 PDF/Markdown 跨行换行符被归一为空格导致失配，则按索引表还原原文精确区间。"""
+    exact = content.find(quote)
+    if exact >= 0:
+        return exact, exact + len(quote)
+
+    trimmed = quote.strip()
+    if not trimmed:
+        return None
+    norm_quote = re.sub(r"\s+", " ", trimmed)
+    if not norm_quote:
+        return None
+
+    norm_chars: list[str] = []
+    orig_starts: list[int] = []
+    orig_ends: list[int] = []
+    idx = 0
+    length = len(content)
+    while idx < length:
+        if content[idx].isspace():
+            ws_start = idx
+            while idx < length and content[idx].isspace():
+                idx += 1
+            norm_chars.append(" ")
+            orig_starts.append(ws_start)
+            orig_ends.append(idx)
+        else:
+            norm_chars.append(content[idx])
+            orig_starts.append(idx)
+            orig_ends.append(idx + 1)
+            idx += 1
+
+    norm_content = "".join(norm_chars)
+    pos = norm_content.find(norm_quote)
+    if pos < 0:
+        return None
+    end_pos = pos + len(norm_quote) - 1
+    return orig_starts[pos], orig_ends[end_pos]
+
+
 def _validate_citations(draft: GeneratedAnswer, selected: list[SearchHit]) -> list[AnswerCitation]:
     citations: list[AnswerCitation] = []
     seen: set[tuple[int, str]] = set()
+    seen_spans: set[tuple[int, int, int]] = set()
     for citation in draft.citations:
         if citation.source_id > len(selected):
             raise GenerationError("生成结果引用了本次证据之外的来源")
-        key = (citation.source_id, citation.quote)
-        if key in seen:
+        raw_key = (citation.source_id, citation.quote)
+        if raw_key in seen:
             raise GenerationError("生成结果包含重复引用")
-        seen.add(key)
+        seen.add(raw_key)
+
         hit = selected[citation.source_id - 1]
-        offset = hit.content.find(citation.quote)
-        if offset < 0:
+        span = _locate_quote_span(hit.content, citation.quote)
+        if span is None:
             raise GenerationError("生成结果的引文不在对应原文中")
-        # 同一块内重复引文选第一次出现；这里只保证该范围确实含有引文。
-        start_char = hit.start_char + offset
+        local_start, local_end = span
+        verbatim_quote = hit.content[local_start:local_end]
+
+        span_key = (citation.source_id, local_start, local_end)
+        if span_key in seen_spans:
+            raise GenerationError("生成结果包含重复引用")
+        seen_spans.add(span_key)
+
+        # 除非完整引用整个短块，否则局部引用必须包含足够实质语义跨度，拒绝单字或孤立数字伪匹配。
+        if verbatim_quote.strip() != hit.content.strip():
+            chunk_alnum, chunk_lexical = _substantive_counts(hit.content)
+            quote_alnum, quote_lexical = _substantive_counts(verbatim_quote)
+            if (
+                chunk_alnum >= MIN_PARTIAL_QUOTE_SUBSTANTIVE_CHARS
+                and quote_alnum < MIN_PARTIAL_QUOTE_SUBSTANTIVE_CHARS
+            ):
+                raise GenerationError("生成结果的引文跨度过短，不足以构成有效证据")
+            if (
+                chunk_lexical >= MIN_PARTIAL_QUOTE_LEXICAL_CHARS
+                and quote_lexical < MIN_PARTIAL_QUOTE_LEXICAL_CHARS
+            ):
+                raise GenerationError("生成结果的引文缺少文字语境，禁止仅引用孤立数字或符号")
+
+        start_char = hit.start_char + local_start
         citations.append(
             AnswerCitation(
                 chunk_id=hit.chunk_id,
                 document_id=hit.document_id,
                 document_name=hit.document_name,
                 chunk_index=hit.chunk_index,
-                quote=citation.quote,
+                quote=verbatim_quote,
                 start_char=start_char,
-                end_char=start_char + len(citation.quote),
+                end_char=start_char + len(verbatim_quote),
             )
         )
     return citations

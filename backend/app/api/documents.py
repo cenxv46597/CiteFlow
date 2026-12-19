@@ -23,7 +23,7 @@ from app.knowledge.chunk_repository import (
     MAX_PERSISTED_CHUNK_SIZE,
     persist_document_chunks,
 )
-from app.knowledge.chunking import DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_SIZE
+from app.knowledge.chunking import ChunkingStrategy, DEFAULT_CHUNK_OVERLAP, DEFAULT_CHUNK_SIZE
 from app.knowledge.document_candidates import DocumentFilenameClue
 from app.knowledge.ingestion import (
     InvalidFilenameError,
@@ -109,12 +109,29 @@ class ChunkingRequest(BaseModel):
     overlap: int = Field(
         default=DEFAULT_CHUNK_OVERLAP, ge=0, le=MAX_PERSISTED_CHUNK_SIZE, strict=True
     )
+    strategy: ChunkingStrategy = Field(default="character")
 
     @model_validator(mode="after")
     def validate_overlap(self) -> Self:
         if self.overlap >= self.chunk_size:
             raise ValueError("重叠长度必须小于块长度")
         return self
+
+
+class DocumentLifecycleRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    expires_at: datetime | None = None
+    superseded_by_id: UUID | None = None
+
+
+class DocumentLifecycleRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    knowledge_base_id: UUID
+    expires_at: datetime | None
+    superseded_by_id: UUID | None
 
 
 class ChunkRead(BaseModel):
@@ -255,6 +272,56 @@ def get_document(
     return _find_document_in_scope(session, workspace_id, knowledge_base_id, document_id)
 
 
+@router.patch("/{document_id}/lifecycle", response_model=DocumentLifecycleRead)
+def update_document_lifecycle(
+    workspace_id: UUID,
+    knowledge_base_id: UUID,
+    document_id: UUID,
+    payload: DocumentLifecycleRequest,
+    session: DbSession,
+) -> Document:
+    """设置文档过期截止时间或被新版替代指针；已过期/被替代文档自动从检索候选隔离。"""
+    if payload.superseded_by_id == document_id:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="文档不能将自身标记为替代版本",
+        )
+    if payload.expires_at is not None and payload.expires_at.tzinfo is None:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="过期时间必须包含显式时区",
+        )
+    with session.begin():
+        document = session.scalar(
+            select(Document)
+            .join(KnowledgeBase, Document.knowledge_base_id == KnowledgeBase.id)
+            .where(
+                Document.id == document_id,
+                Document.knowledge_base_id == knowledge_base_id,
+                KnowledgeBase.workspace_id == workspace_id,
+            )
+            .with_for_update()
+        )
+        if document is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="文档不存在")
+        if payload.superseded_by_id is not None:
+            replacement = session.scalar(
+                select(Document.id).where(
+                    Document.id == payload.superseded_by_id,
+                    Document.knowledge_base_id == knowledge_base_id,
+                )
+            )
+            if replacement is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="替代版本文档不存在或不在同一知识库内",
+                )
+        document.expires_at = payload.expires_at
+        document.superseded_by_id = payload.superseded_by_id
+        session.flush()
+        return document
+
+
 @router.post("/{document_id}/chunks", response_model=list[ChunkRead])
 def create_document_chunks(
     workspace_id: UUID,
@@ -271,6 +338,7 @@ def create_document_chunks(
         return persist_document_chunks(
             session, store, document_id,
             chunk_size=parameters.chunk_size, overlap=parameters.overlap,
+            strategy=parameters.strategy,
         )
     except DocumentNotFoundError as exc:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="文档不存在") from exc

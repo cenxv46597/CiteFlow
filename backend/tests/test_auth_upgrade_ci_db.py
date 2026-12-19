@@ -113,6 +113,7 @@ def test_0009_to_0010_preserves_legacy_data_and_explicit_membership():
             )
             assert connection.scalar(text("SELECT count(*) FROM users")) == 0
             assert connection.scalar(text("SELECT count(*) FROM workspace_memberships")) == 0
+            upgrade(connection, "head")
             # Reflection sees the selected search_path as schema=None. Use that
             # alias for ORM comparison so Alembic excludes its own version table;
             # the real upgrades and revision assertions above remain explicitly scoped.
@@ -122,8 +123,7 @@ def test_0009_to_0010_preserves_legacy_data_and_explicit_membership():
             assert compare_metadata(migration_context, Base.metadata) == []
 
             # Repeating the target upgrade is a no-op, never a second ownership assignment.
-            upgrade(connection, NEW_REVISION)
-            assert revision(connection) == NEW_REVISION
+            upgrade(connection, "head")
             assert legacy_rows(connection) == before
             assert connection.scalar(text("SELECT count(*) FROM users")) == 0
             assert connection.scalar(text("SELECT count(*) FROM workspace_memberships")) == 0

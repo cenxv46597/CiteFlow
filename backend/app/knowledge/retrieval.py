@@ -1,15 +1,21 @@
-"""知识库范围内的精确向量与有界混合检索，返回可追溯来源。"""
+"""知识库范围内的向量检索（pgvector HNSW）、内存精确混合基线（hybrid）与 PostgreSQL 双路索引下推混合检索（pg_hybrid），并自动隔离已过期或被新版替代的文档。"""
 
 from dataclasses import dataclass, replace
 import math
 from typing import Literal
 from uuid import UUID
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.db.models import Chunk, Document, KnowledgeBase
-from app.knowledge.hybrid import CHANNEL_LIMIT, fuse_rankings, lexical_ranking
+from app.knowledge.hybrid import (
+    CHANNEL_LIMIT,
+    LexicalMatch,
+    build_lexical_tsquery,
+    fuse_rankings,
+    lexical_ranking,
+)
 from app.providers.embeddings import EmbeddingProfile, EmbeddingProvider, validate_embeddings
 from app.providers.reranking import RerankTrace
 
@@ -18,7 +24,8 @@ MAX_QUERY_CHARACTERS = 2000
 MAX_TOP_K = 20
 MAX_HYBRID_CHUNKS = 2000
 MAX_HYBRID_CHARACTERS = 1_000_000
-SearchStrategy = Literal["vector", "hybrid"]
+SearchStrategy = Literal["vector", "hybrid", "pg_hybrid"]
+EmptyRetrievalReason = Literal["no_ready_documents", "expired_or_superseded", "no_matching_chunks"]
 
 
 class RetrievalNotFoundError(RuntimeError):
@@ -38,7 +45,7 @@ class RetrievalInputError(ValueError):
 
 
 class RetrievalCapacityError(RetrievalInputError):
-    """小规模混合检索的完整语料超过处理上限；不静默抽样。"""
+    """小规模内存混合检索的完整语料超过处理上限；大数据量请使用 pg_hybrid 索引下推。"""
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,6 +64,7 @@ class SearchHit:
     lexical_score: float | None = None
     retrieval_rank: int | None = None
     rerank_rank: int | None = None
+    section_path: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,10 +75,10 @@ class SearchResult:
     results: list[SearchHit]
     strategy: SearchStrategy = "vector"
     reranking: RerankTrace | None = None
+    empty_reason: EmptyRetrievalReason | None = None
 
 
 def _knowledge_base(session: Session, workspace_id: UUID, knowledge_base_id: UUID) -> KnowledgeBase:
-    # 共享锁允许多个检索并发；短事务内阻止模型配置或归属被另一事务改写。
     knowledge_base = session.scalar(
         select(KnowledgeBase)
         .where(KnowledgeBase.id == knowledge_base_id, KnowledgeBase.workspace_id == workspace_id)
@@ -97,6 +105,13 @@ def _check_profile(knowledge_base: KnowledgeBase, profile: EmbeddingProfile) -> 
     return True
 
 
+def _active_document_clauses() -> tuple:
+    return (
+        Document.superseded_by_id.is_(None),
+        or_(Document.expires_at.is_(None), Document.expires_at > func.now()),
+    )
+
+
 def _has_candidates(session: Session, knowledge_base_id: UUID) -> bool:
     candidates = (
         select(Chunk.id)
@@ -105,18 +120,43 @@ def _has_candidates(session: Session, knowledge_base_id: UUID) -> bool:
             Document.knowledge_base_id == knowledge_base_id,
             Document.status == "ready",
             Chunk.embedding.is_not(None),
+            *_active_document_clauses(),
         )
     )
     return bool(session.scalar(select(candidates.exists())))
 
 
-def _result(profile: EmbeddingProfile | None, hits: list[SearchHit], strategy: SearchStrategy) -> SearchResult:
+def _has_inactive_ready_documents(session: Session, knowledge_base_id: UUID) -> bool:
+    inactive = (
+        select(Chunk.id)
+        .join(Document, Chunk.document_id == Document.id)
+        .where(
+            Document.knowledge_base_id == knowledge_base_id,
+            Document.status == "ready",
+            Chunk.embedding.is_not(None),
+            or_(
+                Document.superseded_by_id.is_not(None),
+                Document.expires_at <= func.now(),
+            ),
+        )
+    )
+    return bool(session.scalar(select(inactive.exists())))
+
+
+def _result(
+    profile: EmbeddingProfile | None,
+    hits: list[SearchHit],
+    strategy: SearchStrategy,
+    *,
+    empty_reason: EmptyRetrievalReason | None = None,
+) -> SearchResult:
     return SearchResult(
         metric="cosine_distance" if strategy == "vector" else "reciprocal_rank_fusion",
         model=profile.model if profile else None,
         dimensions=profile.dimensions if profile else None,
         results=hits,
         strategy=strategy,
+        empty_reason=empty_reason,
     )
 
 
@@ -126,6 +166,7 @@ def _scope(workspace_id: UUID, knowledge_base_id: UUID) -> tuple:
         KnowledgeBase.id == knowledge_base_id,
         Document.status == "ready",
         Chunk.embedding.is_not(None),
+        *_active_document_clauses(),
     )
 
 
@@ -146,6 +187,93 @@ def _check_hybrid_capacity(session: Session, workspace_id: UUID, knowledge_base_
         raise RetrievalCapacityError("hybrid_capacity")
 
 
+def _row_to_hit(row: dict) -> SearchHit:
+    value = float(row["distance"])
+    if not math.isfinite(value) or not 0 <= value <= 2:
+        raise RetrievalStateError("已有向量无法计算有效的余弦距离")
+    return SearchHit(
+        chunk_id=row["chunk_id"],
+        document_id=row["document_id"],
+        document_name=row["document_name"],
+        chunk_index=row["chunk_index"],
+        content=row["content"],
+        start_char=row["start_char"],
+        end_char=row["end_char"],
+        section_path=row.get("section_path"),
+        distance=value,
+    )
+
+
+def _search_pg_hybrid(
+    session: Session,
+    workspace_id: UUID,
+    knowledge_base_id: UUID,
+    query: str,
+    query_vector: list[float],
+    top_k: int,
+) -> list[SearchHit]:
+    """将稠密检索（pgvector HNSW）与稀疏词项检索（PostgreSQL GIN tsvector）双路下推至数据库层，仅传输 Top-20 候选做 RRF 融合。"""
+    distance = Chunk.embedding.cosine_distance(query_vector).label("distance")
+    base_columns = (
+        Chunk.id.label("chunk_id"),
+        Document.id.label("document_id"),
+        Document.original_filename.label("document_name"),
+        Chunk.chunk_index,
+        Chunk.content,
+        Chunk.start_char,
+        Chunk.end_char,
+        Chunk.section_path,
+        distance,
+    )
+    vector_stmt = (
+        select(*base_columns)
+        .join(Document, Chunk.document_id == Document.id)
+        .join(KnowledgeBase, Document.knowledge_base_id == KnowledgeBase.id)
+        .where(*_scope(workspace_id, knowledge_base_id))
+        .order_by(distance.asc(), Chunk.id.asc())
+        .limit(CHANNEL_LIMIT)
+    )
+    vector_hits = [_row_to_hit(dict(row)) for row in session.execute(vector_stmt).mappings()]
+    by_id: dict[UUID, SearchHit] = {hit.chunk_id: hit for hit in vector_hits}
+
+    lexical_matches: list[LexicalMatch] = []
+    tsq_str = build_lexical_tsquery(query)
+    if tsq_str is not None:
+        tsquery = func.to_tsquery("simple", tsq_str)
+        lex_score = func.ts_rank_cd(Chunk.search_tsv, tsquery).label("lex_score")
+        lexical_stmt = (
+            select(*base_columns, lex_score)
+            .join(Document, Chunk.document_id == Document.id)
+            .join(KnowledgeBase, Document.knowledge_base_id == KnowledgeBase.id)
+            .where(
+                *_scope(workspace_id, knowledge_base_id),
+                Chunk.search_tsv.is_not(None),
+                Chunk.search_tsv.op("@@")(tsquery),
+            )
+            .order_by(lex_score.desc(), Chunk.id.asc())
+            .limit(CHANNEL_LIMIT)
+        )
+        for row in session.execute(lexical_stmt).mappings():
+            row_dict = dict(row)
+            score_val = float(row_dict.pop("lex_score") or 0.0)
+            if score_val > 0:
+                hit = _row_to_hit(row_dict)
+                by_id.setdefault(hit.chunk_id, hit)
+                lexical_matches.append(LexicalMatch(hit.chunk_id, score_val))
+
+    fused = fuse_rankings([hit.chunk_id for hit in vector_hits], lexical_matches, top_k)
+    return [
+        replace(
+            by_id[match.chunk_id],
+            fusion_score=match.score,
+            vector_rank=match.vector_rank,
+            lexical_rank=match.lexical_rank,
+            lexical_score=match.lexical_score,
+        )
+        for match in fused
+    ]
+
+
 def search_knowledge_base(
     session: Session,
     provider: EmbeddingProvider,
@@ -156,11 +284,7 @@ def search_knowledge_base(
     top_k: int = 5,
     strategy: SearchStrategy = "vector",
 ) -> SearchResult:
-    """调用方提供无活动事务的会话；模型请求期间不持有数据库事务。
-
-    先在目标知识库内过滤，再排序和限制条数。结果是候选段落，不是答案
-    正确率；当前原文与向量没有原地编辑接口，不进行全库损坏扫描。
-    """
+    """调用方提供无活动事务的会话；模型请求期间不持有数据库事务。"""
     if not isinstance(query, str):
         raise RetrievalInputError("检索问题必须是文本")
     query = query.strip()
@@ -168,7 +292,7 @@ def search_knowledge_base(
         raise RetrievalInputError("检索问题为空或超过字符上限")
     if type(top_k) is not int or not 1 <= top_k <= MAX_TOP_K:
         raise RetrievalInputError("返回条数必须为 1 至 20 的整数")
-    if strategy not in ("vector", "hybrid"):
+    if strategy not in ("vector", "hybrid", "pg_hybrid"):
         raise RetrievalInputError("检索策略无效")
     profile = provider.profile
     if profile.dimensions != 1024:
@@ -179,7 +303,12 @@ def search_knowledge_base(
         configured = _check_profile(knowledge_base, profile)
         has_candidates = _has_candidates(session, knowledge_base_id)
         if not has_candidates:
-            return _result(profile if configured else None, [], strategy)
+            reason: EmptyRetrievalReason = (
+                "expired_or_superseded"
+                if _has_inactive_ready_documents(session, knowledge_base_id)
+                else "no_ready_documents"
+            )
+            return _result(profile if configured else None, [], strategy, empty_reason=reason)
         if not configured:
             raise RetrievalStateError("知识库已有可检索向量，但缺少模型配置")
         if strategy == "hybrid":
@@ -194,6 +323,17 @@ def search_knowledge_base(
         knowledge_base = _knowledge_base(session, workspace_id, knowledge_base_id)
         if not _check_profile(knowledge_base, profile):
             raise RetrievalConflictError("知识库模型配置在查询期间发生变化")
+        if strategy == "pg_hybrid":
+            hits = _search_pg_hybrid(
+                session, workspace_id, knowledge_base_id, query, query_vector, top_k
+            )
+            return _result(
+                profile,
+                hits,
+                strategy,
+                empty_reason="no_matching_chunks" if not hits else None,
+            )
+
         if strategy == "hybrid":
             _check_hybrid_capacity(session, workspace_id, knowledge_base_id)
         distance = Chunk.embedding.cosine_distance(query_vector).label("distance")
@@ -206,6 +346,7 @@ def search_knowledge_base(
                 Chunk.content,
                 Chunk.start_char,
                 Chunk.end_char,
+                Chunk.section_path,
                 distance,
             )
             .join(Document, Chunk.document_id == Document.id)
@@ -215,9 +356,8 @@ def search_knowledge_base(
         if strategy == "vector":
             statement = statement.order_by(distance.asc(), Chunk.id.asc()).limit(top_k)
         else:
-            # 两路来自同一次范围内查询；有界流式读取，超限拒绝而非截掉后半库。
             statement = statement.order_by(Chunk.id.asc()).limit(MAX_HYBRID_CHUNKS + 1)
-        hits: list[SearchHit] = []
+        hits = []
         characters = 0
         rows = session.execute(
             statement.execution_options(yield_per=1) if strategy == "hybrid" else statement
@@ -227,10 +367,7 @@ def search_knowledge_base(
                 characters += len(row["content"])
                 if strategy == "hybrid" and (len(hits) >= MAX_HYBRID_CHUNKS or characters > MAX_HYBRID_CHARACTERS):
                     raise RetrievalCapacityError("hybrid_capacity")
-                value = float(row["distance"])
-                if not math.isfinite(value) or not 0 <= value <= 2:
-                    raise RetrievalStateError("已有向量无法计算有效的余弦距离")
-                hits.append(SearchHit(**{**row, "distance": value}))
+                hits.append(_row_to_hit(dict(row)))
         finally:
             rows.close()
         if strategy == "hybrid":

@@ -1,6 +1,6 @@
-"""小规模知识库的词项评分与名次融合；不读配置、不连接数据库或模型。"""
+"""词项评分、PostgreSQL tsvector 编码与 RRF 名次融合；纯函数不连接外部资源。"""
 
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 import math
@@ -12,6 +12,7 @@ from uuid import UUID
 CHANNEL_LIMIT = 20
 RRF_CONSTANT = 60
 LEXICAL_VERSION = "han-bigram-ascii-bm25-v1"
+MAX_TSVECTOR_POSITIONS = 16383
 _TOKEN = re.compile(r"[a-z0-9]+(?:[_./:\-][a-z0-9]+)*|[\u3400-\u4dbf\u4e00-\u9fff]+")
 
 
@@ -33,8 +34,8 @@ class FusedMatch:
 def tokenize(text: str) -> tuple[str, ...]:
     """中文连续片段取相邻两字；英文、数字及错误码保留完整词项。
 
-    仅评分时做大小写与全半角归一化，原文和字符位置保持原样。
-    单个汉字不进入词项通道；这是一项可解释的基线，没有中文词典。
+    仅评分/建索引时做大小写与全半角归一化，原文和字符位置保持原样。
+    单个汉字不进入词项通道；这是一项可解释的确定性分词，无外部词典依赖。
     """
     normalized = unicodedata.normalize("NFKC", text).lower()
     terms = []
@@ -45,6 +46,43 @@ def tokenize(text: str) -> tuple[str, ...]:
         else:
             terms.append("word:" + value)
     return tuple(terms)
+
+
+def build_chunk_tsvector_literal(content: str, section_path: str | None = None) -> str:
+    """编码为标准 PostgreSQL tsvector 字面量，章节面包屑赋 A 权重，正文赋 B 权重。
+
+    无需安装 zhparser/pg_jieba 扩展即可在原生 PostgreSQL GIN 倒排索引上完成
+    中文二元组与技术标识符的亚毫秒匹配与 ts_rank_cd 排序。
+    """
+    positions_by_term: dict[str, list[str]] = defaultdict(list)
+    pos = 1
+    if section_path:
+        for term in tokenize(section_path):
+            if pos > MAX_TSVECTOR_POSITIONS:
+                break
+            if len(positions_by_term[term]) < 64:
+                positions_by_term[term].append(f"{pos}A")
+            pos += 1
+    for term in tokenize(content):
+        if pos > MAX_TSVECTOR_POSITIONS:
+            break
+        if len(positions_by_term[term]) < 64:
+            positions_by_term[term].append(f"{pos}B")
+        pos += 1
+    if not positions_by_term:
+        return ""
+    return " ".join(
+        f"'{term}':{','.join(positions_by_term[term])}"
+        for term in sorted(positions_by_term)
+    )
+
+
+def build_lexical_tsquery(query: str) -> str | None:
+    """将用户查询转换为安全的 PostgreSQL tsquery OR 表达式；无有效词项时返回 None。"""
+    terms = sorted(set(tokenize(query)))
+    if not terms:
+        return None
+    return " | ".join(f"'{term}'" for term in terms)
 
 
 def lexical_ranking(query: str, contents: Mapping[UUID, str]) -> list[LexicalMatch]:

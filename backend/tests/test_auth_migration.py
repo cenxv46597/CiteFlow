@@ -40,7 +40,6 @@ def test_auth_migration_preserves_existing_unowned_workspace_and_matches_models(
     ]
     assert len(auth_positions) == 1
     auth_position = auth_positions[0]
-    assert auth_position == len(modules) - 1
 
     engine = create_engine(database_url, poolclass=NullPool, connect_args={"connect_timeout": 5})
     schema = f"eaap_auth_migration_{uuid4().hex}"
@@ -68,6 +67,8 @@ def test_auth_migration_preserves_existing_unowned_workspace_and_matches_models(
                 )
 
                 modules[auth_position].upgrade()
+                for follow_up in modules[auth_position + 1 :]:
+                    follow_up.upgrade()
                 assert set(inspect(connection).get_table_names(schema=schema)) == set(
                     Base.metadata.tables
                 )

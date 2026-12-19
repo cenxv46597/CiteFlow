@@ -36,6 +36,7 @@ def test_empty_schema_migrations_preserve_knowledge_data_and_match_models(retrie
     preference_migration = by_revision["20261012_0008"]
     workflow_migration = by_revision["20261012_0009"]
     auth_migration = by_revision["20261013_0010"]
+    citeflow_migration = by_revision["20261219_0011"]
     with engine.begin() as connection:
         connection.execute(CreateSchema(schema))
     try:
@@ -62,6 +63,7 @@ def test_empty_schema_migrations_preserve_knowledge_data_and_match_models(retrie
                 preference_migration.upgrade()
                 workflow_migration.upgrade()
                 auth_migration.upgrade()
+                citeflow_migration.upgrade()
                 assert set(inspect(connection).get_table_names(schema=schema)) == set(Base.metadata.tables)
                 assert compare_metadata(migration_context, Base.metadata) == []
                 assert connection.execute(text("SELECT name FROM knowledge_bases WHERE id = :id"), {"id": knowledge_base}).scalar() == "原知识库"
@@ -70,6 +72,7 @@ def test_empty_schema_migrations_preserve_knowledge_data_and_match_models(retrie
                 with pytest.raises(IntegrityError), connection.begin_nested():
                     connection.execute(text("UPDATE conversation_turns SET mode='unknown' WHERE id=:id"), {"id": old_turn})
                 # 新增身份表与工作流表为空时可降级，再继续验证历史迁移。
+                citeflow_migration.downgrade()
                 auth_migration.downgrade()
                 assert "users" not in inspect(connection).get_table_names(schema=schema)
                 assert "workspace_memberships" not in inspect(connection).get_table_names(schema=schema)
@@ -125,6 +128,7 @@ def test_empty_schema_migrations_preserve_knowledge_data_and_match_models(retrie
                 preference_migration.upgrade()
                 workflow_migration.upgrade()
                 auth_migration.upgrade()
+                citeflow_migration.upgrade()
                 assert compare_metadata(migration_context, Base.metadata) == []
     finally:
         with engine.begin() as connection:

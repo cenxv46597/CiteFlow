@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.db.models import Chunk, Document, KnowledgeBase
+from app.knowledge.chunking import format_contextual_text
 from app.providers.embeddings import EmbeddingError, EmbeddingProfile, EmbeddingProvider, validate_embeddings
 
 
@@ -127,12 +128,12 @@ def embed_document_chunks(
         if len(rows) > max_chunks:
             raise EmbeddingLimitError("文档超过同步向量生成块数上限")
         chunk_config = (document.chunk_size, document.chunk_overlap, document.chunking_version)
-        snapshot = [(chunk.id, chunk.chunk_index, chunk.content) for chunk in rows]
+        snapshot = [(chunk.id, chunk.chunk_index, chunk.content, chunk.section_path) for chunk in rows]
 
     # 不把 ORM 对象当作新鲜快照。下一事务必须重新读取数据库中的状态。
     session.expire_all()
     vectors = validate_embeddings(
-        provider.embed_texts([content for _, _, content in snapshot]),
+        provider.embed_texts([format_contextual_text(content, section_path) for _, _, content, section_path in snapshot]),
         expected_count=len(snapshot),
         dimensions=profile.dimensions,
     )
@@ -155,7 +156,7 @@ def embed_document_chunks(
             raise EmbeddingConflictError("切块配置在向量生成期间发生变化")
         _check_profile(knowledge_base, profile)
         rows = _rows(session, document_id)
-        current_snapshot = [(chunk.id, chunk.chunk_index, chunk.content) for chunk in rows]
+        current_snapshot = [(chunk.id, chunk.chunk_index, chunk.content, chunk.section_path) for chunk in rows]
         if current_snapshot != snapshot:
             raise EmbeddingConflictError("文本块在向量生成期间发生变化")
         if _check_document(document, rows, profile):
