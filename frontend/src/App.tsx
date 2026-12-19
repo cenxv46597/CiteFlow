@@ -1278,8 +1278,8 @@ export default function App() {
     <div className="app-shell">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden="true">EA</span>
-          <span>企业知识与工作流智能体平台</span>
+          <span className="brand-mark" aria-hidden="true">CF</span>
+          <span>CiteFlow · 可溯源 Agent 执行与评测系统</span>
         </div>
         {session && <div className="account">
           <span>当前账号：{session.user.username}</span>
@@ -1466,7 +1466,7 @@ export default function App() {
             onPage={offset => void refresh(offset)} />
         </section>}
       </main>
-      <footer>企业知识与工作流智能体平台 · 本机演示</footer>
+      <footer>CiteFlow · Grounded Agent Runtime &amp; Evaluation Harness</footer>
     </div>
   );
 }

@@ -1,1 +1,1 @@
-"""Enterprise AI Agent Platform backend."""
+"""CiteFlow — Grounded Agent Runtime & Evaluation Harness backend."""

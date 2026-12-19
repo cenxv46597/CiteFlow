@@ -11,7 +11,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[3]
 
 
 class Settings(BaseSettings):
-    app_name: str = "Enterprise AI Agent Platform"
+    app_name: str = "CiteFlow"
     app_env: Literal["local", "test", "production"] = "local"
     database_url: str | None = None
     jwt_secret_key: SecretStr | None = None
