@@ -1,0 +1,1852 @@
+{
+  "benchmark_version": "citeflow-ablation-160-v1",
+  "total_cases": 160,
+  "answerable_cases": 134,
+  "unanswerable_or_expired_cases": 26,
+  "chunk_size": 165,
+  "chunk_overlap": 20,
+  "cases": [
+    {
+      "case_id": "TBL-001",
+      "category": "table_matrix",
+      "question": "华东一区（上海/杭州）出差时，G4-G5 专员级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        194,
+        248
+      ],
+      "golden_excerpt": "| G4-G5 专员级 | 每晚 580 元 | 每天 110 元 | 部门主管审批 | 增值税普通发票 |"
+    },
+    {
+      "case_id": "TBL-002",
+      "category": "table_matrix",
+      "question": "华东一区（上海/杭州）出差时，G6-G7 骨干级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        249,
+        303
+      ],
+      "golden_excerpt": "| G6-G7 骨干级 | 每晚 700 元 | 每天 110 元 | 部门主管审批 | 增值税专用发票 |"
+    },
+    {
+      "case_id": "TBL-003",
+      "category": "table_matrix",
+      "question": "华东一区（上海/杭州）出差时，G8-G9 专家级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        304,
+        362
+      ],
+      "golden_excerpt": "| G8-G9 专家级 | 每晚 840 元 | 每天 110 元 | 部门主管审批 | 增值税专用发票+行程单 |"
+    },
+    {
+      "case_id": "TBL-004",
+      "category": "table_matrix",
+      "question": "华东一区（上海/杭州）出差时，G10 总监级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        363,
+        419
+      ],
+      "golden_excerpt": "| G10 总监级 | 每晚 1030 元 | 每天 110 元 | 部门主管审批 | 分管VP会签单+专票 |"
+    },
+    {
+      "case_id": "TBL-005",
+      "category": "table_matrix",
+      "question": "华东一区（上海/杭州）出差时，G11 副总裁级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        420,
+        474
+      ],
+      "golden_excerpt": "| G11 副总裁级 | 每晚 1330 元 | 每天 110 元 | 部门主管审批 | 财务总监复核单 |"
+    },
+    {
+      "case_id": "TBL-006",
+      "category": "table_matrix",
+      "question": "华东一区（上海/杭州）出差时，专项驻场顾问的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        475,
+        529
+      ],
+      "golden_excerpt": "| 专项驻场顾问 | 每晚 670 元 | 每天 110 元 | 部门主管审批 | 项目工时确认单+专票 |"
+    },
+    {
+      "case_id": "TBL-007",
+      "category": "table_matrix",
+      "question": "华北一区（北京/天津）出差时，G4-G5 专员级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        673,
+        727
+      ],
+      "golden_excerpt": "| G4-G5 专员级 | 每晚 620 元 | 每天 120 元 | 部门主管审批 | 增值税普通发票 |"
+    },
+    {
+      "case_id": "TBL-008",
+      "category": "table_matrix",
+      "question": "华北一区（北京/天津）出差时，G6-G7 骨干级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        728,
+        782
+      ],
+      "golden_excerpt": "| G6-G7 骨干级 | 每晚 740 元 | 每天 120 元 | 部门主管审批 | 增值税专用发票 |"
+    },
+    {
+      "case_id": "TBL-009",
+      "category": "table_matrix",
+      "question": "华北一区（北京/天津）出差时，G8-G9 专家级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        783,
+        841
+      ],
+      "golden_excerpt": "| G8-G9 专家级 | 每晚 880 元 | 每天 120 元 | 部门主管审批 | 增值税专用发票+行程单 |"
+    },
+    {
+      "case_id": "TBL-010",
+      "category": "table_matrix",
+      "question": "华北一区（北京/天津）出差时，G10 总监级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        842,
+        898
+      ],
+      "golden_excerpt": "| G10 总监级 | 每晚 1070 元 | 每天 120 元 | 部门主管审批 | 分管VP会签单+专票 |"
+    },
+    {
+      "case_id": "TBL-011",
+      "category": "table_matrix",
+      "question": "华北一区（北京/天津）出差时，G11 副总裁级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        899,
+        953
+      ],
+      "golden_excerpt": "| G11 副总裁级 | 每晚 1370 元 | 每天 120 元 | 部门主管审批 | 财务总监复核单 |"
+    },
+    {
+      "case_id": "TBL-012",
+      "category": "table_matrix",
+      "question": "华北一区（北京/天津）出差时，专项驻场顾问的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        954,
+        1008
+      ],
+      "golden_excerpt": "| 专项驻场顾问 | 每晚 710 元 | 每天 120 元 | 部门主管审批 | 项目工时确认单+专票 |"
+    },
+    {
+      "case_id": "TBL-013",
+      "category": "table_matrix",
+      "question": "华南一区（深圳/广州）出差时，G4-G5 专员级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1152,
+        1206
+      ],
+      "golden_excerpt": "| G4-G5 专员级 | 每晚 600 元 | 每天 115 元 | 部门主管审批 | 增值税普通发票 |"
+    },
+    {
+      "case_id": "TBL-014",
+      "category": "table_matrix",
+      "question": "华南一区（深圳/广州）出差时，G6-G7 骨干级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1207,
+        1261
+      ],
+      "golden_excerpt": "| G6-G7 骨干级 | 每晚 720 元 | 每天 115 元 | 部门主管审批 | 增值税专用发票 |"
+    },
+    {
+      "case_id": "TBL-015",
+      "category": "table_matrix",
+      "question": "华南一区（深圳/广州）出差时，G8-G9 专家级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1262,
+        1320
+      ],
+      "golden_excerpt": "| G8-G9 专家级 | 每晚 860 元 | 每天 115 元 | 部门主管审批 | 增值税专用发票+行程单 |"
+    },
+    {
+      "case_id": "TBL-016",
+      "category": "table_matrix",
+      "question": "华南一区（深圳/广州）出差时，G10 总监级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1321,
+        1377
+      ],
+      "golden_excerpt": "| G10 总监级 | 每晚 1050 元 | 每天 115 元 | 部门主管审批 | 分管VP会签单+专票 |"
+    },
+    {
+      "case_id": "TBL-017",
+      "category": "table_matrix",
+      "question": "华南一区（深圳/广州）出差时，G11 副总裁级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1378,
+        1432
+      ],
+      "golden_excerpt": "| G11 副总裁级 | 每晚 1350 元 | 每天 115 元 | 部门主管审批 | 财务总监复核单 |"
+    },
+    {
+      "case_id": "TBL-018",
+      "category": "table_matrix",
+      "question": "华南一区（深圳/广州）出差时，专项驻场顾问的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1433,
+        1487
+      ],
+      "golden_excerpt": "| 专项驻场顾问 | 每晚 690 元 | 每天 115 元 | 部门主管审批 | 项目工时确认单+专票 |"
+    },
+    {
+      "case_id": "TBL-019",
+      "category": "table_matrix",
+      "question": "西南片区（成都/重庆）出差时，G4-G5 专员级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1631,
+        1684
+      ],
+      "golden_excerpt": "| G4-G5 专员级 | 每晚 460 元 | 每天 90 元 | 项目经理审批 | 增值税普通发票 |"
+    },
+    {
+      "case_id": "TBL-020",
+      "category": "table_matrix",
+      "question": "西南片区（成都/重庆）出差时，G6-G7 骨干级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1685,
+        1738
+      ],
+      "golden_excerpt": "| G6-G7 骨干级 | 每晚 580 元 | 每天 90 元 | 项目经理审批 | 增值税专用发票 |"
+    },
+    {
+      "case_id": "TBL-021",
+      "category": "table_matrix",
+      "question": "西南片区（成都/重庆）出差时，G8-G9 专家级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1739,
+        1796
+      ],
+      "golden_excerpt": "| G8-G9 专家级 | 每晚 720 元 | 每天 90 元 | 项目经理审批 | 增值税专用发票+行程单 |"
+    },
+    {
+      "case_id": "TBL-022",
+      "category": "table_matrix",
+      "question": "西南片区（成都/重庆）出差时，G10 总监级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1797,
+        1851
+      ],
+      "golden_excerpt": "| G10 总监级 | 每晚 910 元 | 每天 90 元 | 项目经理审批 | 分管VP会签单+专票 |"
+    },
+    {
+      "case_id": "TBL-023",
+      "category": "table_matrix",
+      "question": "西南片区（成都/重庆）出差时，G11 副总裁级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1852,
+        1905
+      ],
+      "golden_excerpt": "| G11 副总裁级 | 每晚 1210 元 | 每天 90 元 | 项目经理审批 | 财务总监复核单 |"
+    },
+    {
+      "case_id": "TBL-024",
+      "category": "table_matrix",
+      "question": "西南片区（成都/重庆）出差时，专项驻场顾问的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        1906,
+        1959
+      ],
+      "golden_excerpt": "| 专项驻场顾问 | 每晚 550 元 | 每天 90 元 | 项目经理审批 | 项目工时确认单+专票 |"
+    },
+    {
+      "case_id": "TBL-025",
+      "category": "table_matrix",
+      "question": "华中片区（武汉/长沙）出差时，G4-G5 专员级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2103,
+        2156
+      ],
+      "golden_excerpt": "| G4-G5 专员级 | 每晚 440 元 | 每天 85 元 | 项目经理审批 | 增值税普通发票 |"
+    },
+    {
+      "case_id": "TBL-026",
+      "category": "table_matrix",
+      "question": "华中片区（武汉/长沙）出差时，G6-G7 骨干级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2157,
+        2210
+      ],
+      "golden_excerpt": "| G6-G7 骨干级 | 每晚 560 元 | 每天 85 元 | 项目经理审批 | 增值税专用发票 |"
+    },
+    {
+      "case_id": "TBL-027",
+      "category": "table_matrix",
+      "question": "华中片区（武汉/长沙）出差时，G8-G9 专家级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2211,
+        2268
+      ],
+      "golden_excerpt": "| G8-G9 专家级 | 每晚 700 元 | 每天 85 元 | 项目经理审批 | 增值税专用发票+行程单 |"
+    },
+    {
+      "case_id": "TBL-028",
+      "category": "table_matrix",
+      "question": "华中片区（武汉/长沙）出差时，G10 总监级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2269,
+        2323
+      ],
+      "golden_excerpt": "| G10 总监级 | 每晚 890 元 | 每天 85 元 | 项目经理审批 | 分管VP会签单+专票 |"
+    },
+    {
+      "case_id": "TBL-029",
+      "category": "table_matrix",
+      "question": "华中片区（武汉/长沙）出差时，G11 副总裁级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2324,
+        2377
+      ],
+      "golden_excerpt": "| G11 副总裁级 | 每晚 1190 元 | 每天 85 元 | 项目经理审批 | 财务总监复核单 |"
+    },
+    {
+      "case_id": "TBL-030",
+      "category": "table_matrix",
+      "question": "华中片区（武汉/长沙）出差时，专项驻场顾问的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2378,
+        2431
+      ],
+      "golden_excerpt": "| 专项驻场顾问 | 每晚 530 元 | 每天 85 元 | 项目经理审批 | 项目工时确认单+专票 |"
+    },
+    {
+      "case_id": "TBL-031",
+      "category": "table_matrix",
+      "question": "西北片区（西安/兰州）出差时，G4-G5 专员级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2575,
+        2628
+      ],
+      "golden_excerpt": "| G4-G5 专员级 | 每晚 420 元 | 每天 80 元 | 项目经理审批 | 增值税普通发票 |"
+    },
+    {
+      "case_id": "TBL-032",
+      "category": "table_matrix",
+      "question": "西北片区（西安/兰州）出差时，G6-G7 骨干级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2629,
+        2682
+      ],
+      "golden_excerpt": "| G6-G7 骨干级 | 每晚 540 元 | 每天 80 元 | 项目经理审批 | 增值税专用发票 |"
+    },
+    {
+      "case_id": "TBL-033",
+      "category": "table_matrix",
+      "question": "西北片区（西安/兰州）出差时，G8-G9 专家级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2683,
+        2740
+      ],
+      "golden_excerpt": "| G8-G9 专家级 | 每晚 680 元 | 每天 80 元 | 项目经理审批 | 增值税专用发票+行程单 |"
+    },
+    {
+      "case_id": "TBL-034",
+      "category": "table_matrix",
+      "question": "西北片区（西安/兰州）出差时，G10 总监级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2741,
+        2795
+      ],
+      "golden_excerpt": "| G10 总监级 | 每晚 870 元 | 每天 80 元 | 项目经理审批 | 分管VP会签单+专票 |"
+    },
+    {
+      "case_id": "TBL-035",
+      "category": "table_matrix",
+      "question": "西北片区（西安/兰州）出差时，G11 副总裁级的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2796,
+        2849
+      ],
+      "golden_excerpt": "| G11 副总裁级 | 每晚 1170 元 | 每天 80 元 | 项目经理审批 | 财务总监复核单 |"
+    },
+    {
+      "case_id": "TBL-036",
+      "category": "table_matrix",
+      "question": "西北片区（西安/兰州）出差时，专项驻场顾问的住宿标准上限与必备核销票据是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001001",
+      "golden_span": [
+        2850,
+        2903
+      ],
+      "golden_excerpt": "| 专项驻场顾问 | 每晚 510 元 | 每天 80 元 | 项目经理审批 | 项目工时确认单+专票 |"
+    },
+    {
+      "case_id": "CTX-001",
+      "category": "section_ellipsis",
+      "question": "在海外展会参展作业中，关于临时展位搭建垫付款的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        150,
+        200
+      ],
+      "golden_excerpt": "执行标准：须在归国后 7 个工作日内提交外汇水单，单笔上限 3500 美元。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-002",
+      "category": "section_ellipsis",
+      "question": "海外展会参展作业下的临时展位搭建垫付款若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        267,
+        329
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-019）。"
+    },
+    {
+      "case_id": "CTX-003",
+      "category": "section_ellipsis",
+      "question": "在海外展会参展作业中，关于展品通关保税押金的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        437,
+        483
+      ],
+      "golden_excerpt": "执行标准：由法务与关务双签后申请备用金，禁止使用个人信用卡直接结算。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-004",
+      "category": "section_ellipsis",
+      "question": "海外展会参展作业下的展品通关保税押金若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        550,
+        612
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-029）。"
+    },
+    {
+      "case_id": "CTX-005",
+      "category": "section_ellipsis",
+      "question": "在跨境研发驻场支持中，关于夜间跨时区值守津贴的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        721,
+        769
+      ],
+      "golden_excerpt": "执行标准：连续满 4 小时按每班次 280 元计发，次月随薪资合并计税。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-006",
+      "category": "section_ellipsis",
+      "question": "跨境研发驻场支持下的夜间跨时区值守津贴若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        836,
+        898
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-039）。"
+    },
+    {
+      "case_id": "CTX-007",
+      "category": "section_ellipsis",
+      "question": "在跨境研发驻场支持中，关于短期通信漫游资费的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        1006,
+        1053
+      ],
+      "golden_excerpt": "执行标准：实报实销上限为每月 360 元，超出部分须附通信运营商详单。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-008",
+      "category": "section_ellipsis",
+      "question": "跨境研发驻场支持下的短期通信漫游资费若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        1120,
+        1182
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-049）。"
+    },
+    {
+      "case_id": "CTX-009",
+      "category": "section_ellipsis",
+      "question": "在机房灾备演练专项中，关于凌晨停机窗口应急餐费的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        1292,
+        1338
+      ],
+      "golden_excerpt": "执行标准：演练小组每人每场次核定 75 元，由运维BP统一汇总提单。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-010",
+      "category": "section_ellipsis",
+      "question": "机房灾备演练专项下的凌晨停机窗口应急餐费若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        1405,
+        1467
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-059）。"
+    },
+    {
+      "case_id": "CTX-011",
+      "category": "section_ellipsis",
+      "question": "在机房灾备演练专项中，关于异地备件冷链专车费的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        1576,
+        1622
+      ],
+      "golden_excerpt": "执行标准：单程超过 80 公里须提前在调度系统锁定车牌与里程碑快照。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-012",
+      "category": "section_ellipsis",
+      "question": "机房灾备演练专项下的异地备件冷链专车费若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        1689,
+        1751
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-069）。"
+    },
+    {
+      "case_id": "CTX-013",
+      "category": "section_ellipsis",
+      "question": "在政企客户POC测试中，关于借测硬件设备折旧担保的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        1862,
+        1911
+      ],
+      "golden_excerpt": "执行标准：借出周期不得超过 45 自然日，逾期未归还自动冻结销售团队预算。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-014",
+      "category": "section_ellipsis",
+      "question": "政企客户POC测试下的借测硬件设备折旧担保若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        1978,
+        2040
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-079）。"
+    },
+    {
+      "case_id": "CTX-015",
+      "category": "section_ellipsis",
+      "question": "在政企客户POC测试中，关于现场定制化联调驻场满勤奖的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        2153,
+        2199
+      ],
+      "golden_excerpt": "执行标准：驻场连续满 15 天额外发放每日 130 元现场艰苦补贴。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-016",
+      "category": "section_ellipsis",
+      "question": "政企客户POC测试下的现场定制化联调驻场满勤奖若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        2266,
+        2328
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-089）。"
+    },
+    {
+      "case_id": "CTX-017",
+      "category": "section_ellipsis",
+      "question": "在实验室危化耗材采购中，关于冷链试剂双人验收规程的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        2439,
+        2484
+      ],
+      "golden_excerpt": "执行标准：到货 2 小时内必须完成温控探头读数拍照并上传资产台账。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-018",
+      "category": "section_ellipsis",
+      "question": "实验室危化耗材采购下的冷链试剂双人验收规程若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        2551,
+        2613
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-099）。"
+    },
+    {
+      "case_id": "CTX-019",
+      "category": "section_ellipsis",
+      "question": "在实验室危化耗材采购中，关于废弃溶剂合规处置费的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        2725,
+        2767
+      ],
+      "golden_excerpt": "执行标准：仅限委托具备省级环保资质的目录内服务商按季度结算。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-020",
+      "category": "section_ellipsis",
+      "question": "实验室危化耗材采购下的废弃溶剂合规处置费若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        2834,
+        2896
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-109）。"
+    },
+    {
+      "case_id": "CTX-021",
+      "category": "section_ellipsis",
+      "question": "在开源社区安全悬赏中，关于高危漏洞外部白帽奖金的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        3008,
+        3056
+      ],
+      "golden_excerpt": "执行标准：经安全委员会复现评定为严重级后，发放税前 12000 元奖励。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-022",
+      "category": "section_ellipsis",
+      "question": "开源社区安全悬赏下的高危漏洞外部白帽奖金若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        3123,
+        3185
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-119）。"
+    },
+    {
+      "case_id": "CTX-023",
+      "category": "section_ellipsis",
+      "question": "在开源社区安全悬赏中，关于中危配置缺陷报告激励的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        3297,
+        3341
+      ],
+      "golden_excerpt": "执行标准：复现确认后发放价值 1500 元的官方周边与荣誉证书。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-024",
+      "category": "section_ellipsis",
+      "question": "开源社区安全悬赏下的中危配置缺陷报告激励若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        3408,
+        3470
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-129）。"
+    },
+    {
+      "case_id": "CTX-025",
+      "category": "section_ellipsis",
+      "question": "在核心数据库变更窗口中，关于生产表结构DDL双审时限的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        3585,
+        3629
+      ],
+      "golden_excerpt": "执行标准：须提前至少 36 小时冻结变更脚本并完成回滚预演签名。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-026",
+      "category": "section_ellipsis",
+      "question": "核心数据库变更窗口下的生产表结构DDL双审时限若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        3696,
+        3758
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-139）。"
+    },
+    {
+      "case_id": "CTX-027",
+      "category": "section_ellipsis",
+      "question": "在核心数据库变更窗口中，关于只读副本延迟熔断阈值的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        3871,
+        3914
+      ],
+      "golden_excerpt": "执行标准：主从复制延迟超过 8 秒时立即自动摘除报表查询流量。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-028",
+      "category": "section_ellipsis",
+      "question": "核心数据库变更窗口下的只读副本延迟熔断阈值若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        3981,
+        4043
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-149）。"
+    },
+    {
+      "case_id": "CTX-029",
+      "category": "section_ellipsis",
+      "question": "在供应商年度廉洁审计中，关于关联亲属回避申报期限的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        4156,
+        4204
+      ],
+      "golden_excerpt": "执行标准：入库评审前 5 个工作日内须由经办人在合规系统完成零利益声明。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-030",
+      "category": "section_ellipsis",
+      "question": "供应商年度廉洁审计下的关联亲属回避申报期限若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        4271,
+        4333
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-159）。"
+    },
+    {
+      "case_id": "CTX-031",
+      "category": "section_ellipsis",
+      "question": "在供应商年度廉洁审计中，关于礼品礼金上交登记红线的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        4446,
+        4498
+      ],
+      "golden_excerpt": "执行标准：无法当场拒收且估值超过 200 元的物品须在 48 小时内交行政登记。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-032",
+      "category": "section_ellipsis",
+      "question": "供应商年度廉洁审计下的礼品礼金上交登记红线若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        4565,
+        4627
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-169）。"
+    },
+    {
+      "case_id": "CTX-033",
+      "category": "section_ellipsis",
+      "question": "在校园招聘宣讲会执行中，关于高校场地租赁预付款的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        4739,
+        4784
+      ],
+      "golden_excerpt": "执行标准：仅支持对公转账至学校财务处账户，严禁转入个人或中介账户。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-034",
+      "category": "section_ellipsis",
+      "question": "校园招聘宣讲会执行下的高校场地租赁预付款若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        4851,
+        4913
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-179）。"
+    },
+    {
+      "case_id": "CTX-035",
+      "category": "section_ellipsis",
+      "question": "在校园招聘宣讲会执行中，关于学生志愿者劳务补助的执行标准与额度时限是如何规定的？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        5025,
+        5068
+      ],
+      "golden_excerpt": "执行标准：按每人半天 110 元标准通过实名劳务系统造册发放。违反本款规定将退回重审。"
+    },
+    {
+      "case_id": "CTX-036",
+      "category": "section_ellipsis",
+      "question": "校园招聘宣讲会执行下的学生志愿者劳务补助若遇到不可抗力需要特批突破上限，复核代码和签批要求是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001002",
+      "golden_span": [
+        5135,
+        5197
+      ],
+      "golden_excerpt": "特批例外：如遇突发不可抗力需突破本项上限，必须由一级部门负责人在线签批并在 24 小时内补齐佐证（复核代码 EX-189）。"
+    },
+    {
+      "case_id": "ID-001",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-GW-4113 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        70,
+        192
+      ],
+      "golden_excerpt": "### 故障码 ERR-GW-4113\n触发阈值参数：`CITEFLOW_GW_GUARD_LIMIT_1X`（默认值 15 秒）。标准处置动作：轮换网关公钥缓存并校验上游时钟偏移，随后执行只读探针确认恢复状态（预案编号 SOP-GW-01）。"
+    },
+    {
+      "case_id": "ID-002",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-GW-4126 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        193,
+        315
+      ],
+      "golden_excerpt": "### 故障码 ERR-GW-4126\n触发阈值参数：`CITEFLOW_GW_GUARD_LIMIT_2X`（默认值 30 秒）。标准处置动作：轮换网关公钥缓存并校验上游时钟偏移，随后执行只读探针确认恢复状态（预案编号 SOP-GW-02）。"
+    },
+    {
+      "case_id": "ID-003",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-GW-4139 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        316,
+        438
+      ],
+      "golden_excerpt": "### 故障码 ERR-GW-4139\n触发阈值参数：`CITEFLOW_GW_GUARD_LIMIT_3X`（默认值 45 秒）。标准处置动作：轮换网关公钥缓存并校验上游时钟偏移，随后执行只读探针确认恢复状态（预案编号 SOP-GW-03）。"
+    },
+    {
+      "case_id": "ID-004",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-GW-4152 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        439,
+        561
+      ],
+      "golden_excerpt": "### 故障码 ERR-GW-4152\n触发阈值参数：`CITEFLOW_GW_GUARD_LIMIT_4X`（默认值 60 秒）。标准处置动作：轮换网关公钥缓存并校验上游时钟偏移，随后执行只读探针确认恢复状态（预案编号 SOP-GW-04）。"
+    },
+    {
+      "case_id": "ID-005",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-GW-4165 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        562,
+        684
+      ],
+      "golden_excerpt": "### 故障码 ERR-GW-4165\n触发阈值参数：`CITEFLOW_GW_GUARD_LIMIT_5X`（默认值 75 秒）。标准处置动作：轮换网关公钥缓存并校验上游时钟偏移，随后执行只读探针确认恢复状态（预案编号 SOP-GW-05）。"
+    },
+    {
+      "case_id": "ID-006",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-GW-4178 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        685,
+        807
+      ],
+      "golden_excerpt": "### 故障码 ERR-GW-4178\n触发阈值参数：`CITEFLOW_GW_GUARD_LIMIT_6X`（默认值 90 秒）。标准处置动作：轮换网关公钥缓存并校验上游时钟偏移，随后执行只读探针确认恢复状态（预案编号 SOP-GW-06）。"
+    },
+    {
+      "case_id": "ID-007",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-VEC-4113 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        830,
+        959
+      ],
+      "golden_excerpt": "### 故障码 ERR-VEC-4113\n触发阈值参数：`CITEFLOW_VEC_GUARD_LIMIT_1X`（默认值 15 秒）。标准处置动作：重建分区 HNSW 索引段并核对维度元数据，随后执行只读探针确认恢复状态（预案编号 SOP-VEC-01）。"
+    },
+    {
+      "case_id": "ID-008",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-VEC-4126 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        960,
+        1089
+      ],
+      "golden_excerpt": "### 故障码 ERR-VEC-4126\n触发阈值参数：`CITEFLOW_VEC_GUARD_LIMIT_2X`（默认值 30 秒）。标准处置动作：重建分区 HNSW 索引段并核对维度元数据，随后执行只读探针确认恢复状态（预案编号 SOP-VEC-02）。"
+    },
+    {
+      "case_id": "ID-009",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-VEC-4139 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        1090,
+        1219
+      ],
+      "golden_excerpt": "### 故障码 ERR-VEC-4139\n触发阈值参数：`CITEFLOW_VEC_GUARD_LIMIT_3X`（默认值 45 秒）。标准处置动作：重建分区 HNSW 索引段并核对维度元数据，随后执行只读探针确认恢复状态（预案编号 SOP-VEC-03）。"
+    },
+    {
+      "case_id": "ID-010",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-VEC-4152 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        1220,
+        1349
+      ],
+      "golden_excerpt": "### 故障码 ERR-VEC-4152\n触发阈值参数：`CITEFLOW_VEC_GUARD_LIMIT_4X`（默认值 60 秒）。标准处置动作：重建分区 HNSW 索引段并核对维度元数据，随后执行只读探针确认恢复状态（预案编号 SOP-VEC-04）。"
+    },
+    {
+      "case_id": "ID-011",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-VEC-4165 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        1350,
+        1479
+      ],
+      "golden_excerpt": "### 故障码 ERR-VEC-4165\n触发阈值参数：`CITEFLOW_VEC_GUARD_LIMIT_5X`（默认值 75 秒）。标准处置动作：重建分区 HNSW 索引段并核对维度元数据，随后执行只读探针确认恢复状态（预案编号 SOP-VEC-05）。"
+    },
+    {
+      "case_id": "ID-012",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-VEC-4178 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        1480,
+        1609
+      ],
+      "golden_excerpt": "### 故障码 ERR-VEC-4178\n触发阈值参数：`CITEFLOW_VEC_GUARD_LIMIT_6X`（默认值 90 秒）。标准处置动作：重建分区 HNSW 索引段并核对维度元数据，随后执行只读探针确认恢复状态（预案编号 SOP-VEC-06）。"
+    },
+    {
+      "case_id": "ID-013",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-MCP-4113 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        1634,
+        1767
+      ],
+      "golden_excerpt": "### 故障码 ERR-MCP-4113\n触发阈值参数：`CITEFLOW_MCP_GUARD_LIMIT_1X`（默认值 15 秒）。标准处置动作：终止超时 stdio 工作进程并降级至本地只读检索，随后执行只读探针确认恢复状态（预案编号 SOP-MCP-01）。"
+    },
+    {
+      "case_id": "ID-014",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-MCP-4126 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        1768,
+        1901
+      ],
+      "golden_excerpt": "### 故障码 ERR-MCP-4126\n触发阈值参数：`CITEFLOW_MCP_GUARD_LIMIT_2X`（默认值 30 秒）。标准处置动作：终止超时 stdio 工作进程并降级至本地只读检索，随后执行只读探针确认恢复状态（预案编号 SOP-MCP-02）。"
+    },
+    {
+      "case_id": "ID-015",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-MCP-4139 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        1902,
+        2035
+      ],
+      "golden_excerpt": "### 故障码 ERR-MCP-4139\n触发阈值参数：`CITEFLOW_MCP_GUARD_LIMIT_3X`（默认值 45 秒）。标准处置动作：终止超时 stdio 工作进程并降级至本地只读检索，随后执行只读探针确认恢复状态（预案编号 SOP-MCP-03）。"
+    },
+    {
+      "case_id": "ID-016",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-MCP-4152 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        2036,
+        2169
+      ],
+      "golden_excerpt": "### 故障码 ERR-MCP-4152\n触发阈值参数：`CITEFLOW_MCP_GUARD_LIMIT_4X`（默认值 60 秒）。标准处置动作：终止超时 stdio 工作进程并降级至本地只读检索，随后执行只读探针确认恢复状态（预案编号 SOP-MCP-04）。"
+    },
+    {
+      "case_id": "ID-017",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-MCP-4165 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        2170,
+        2303
+      ],
+      "golden_excerpt": "### 故障码 ERR-MCP-4165\n触发阈值参数：`CITEFLOW_MCP_GUARD_LIMIT_5X`（默认值 75 秒）。标准处置动作：终止超时 stdio 工作进程并降级至本地只读检索，随后执行只读探针确认恢复状态（预案编号 SOP-MCP-05）。"
+    },
+    {
+      "case_id": "ID-018",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-MCP-4178 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        2304,
+        2437
+      ],
+      "golden_excerpt": "### 故障码 ERR-MCP-4178\n触发阈值参数：`CITEFLOW_MCP_GUARD_LIMIT_6X`（默认值 90 秒）。标准处置动作：终止超时 stdio 工作进程并降级至本地只读检索，随后执行只读探针确认恢复状态（预案编号 SOP-MCP-06）。"
+    },
+    {
+      "case_id": "ID-019",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-WFL-4113 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        2462,
+        2600
+      ],
+      "golden_excerpt": "### 故障码 ERR-WFL-4113\n触发阈值参数：`CITEFLOW_WFL_GUARD_LIMIT_1X`（默认值 15 秒）。标准处置动作：校验租约过期时间戳后通过幂等 request_id 恢复执行，随后执行只读探针确认恢复状态（预案编号 SOP-WFL-01）。"
+    },
+    {
+      "case_id": "ID-020",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-WFL-4126 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        2601,
+        2739
+      ],
+      "golden_excerpt": "### 故障码 ERR-WFL-4126\n触发阈值参数：`CITEFLOW_WFL_GUARD_LIMIT_2X`（默认值 30 秒）。标准处置动作：校验租约过期时间戳后通过幂等 request_id 恢复执行，随后执行只读探针确认恢复状态（预案编号 SOP-WFL-02）。"
+    },
+    {
+      "case_id": "ID-021",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-WFL-4139 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        2740,
+        2878
+      ],
+      "golden_excerpt": "### 故障码 ERR-WFL-4139\n触发阈值参数：`CITEFLOW_WFL_GUARD_LIMIT_3X`（默认值 45 秒）。标准处置动作：校验租约过期时间戳后通过幂等 request_id 恢复执行，随后执行只读探针确认恢复状态（预案编号 SOP-WFL-03）。"
+    },
+    {
+      "case_id": "ID-022",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-WFL-4152 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        2879,
+        3017
+      ],
+      "golden_excerpt": "### 故障码 ERR-WFL-4152\n触发阈值参数：`CITEFLOW_WFL_GUARD_LIMIT_4X`（默认值 60 秒）。标准处置动作：校验租约过期时间戳后通过幂等 request_id 恢复执行，随后执行只读探针确认恢复状态（预案编号 SOP-WFL-04）。"
+    },
+    {
+      "case_id": "ID-023",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-WFL-4165 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        3018,
+        3156
+      ],
+      "golden_excerpt": "### 故障码 ERR-WFL-4165\n触发阈值参数：`CITEFLOW_WFL_GUARD_LIMIT_5X`（默认值 75 秒）。标准处置动作：校验租约过期时间戳后通过幂等 request_id 恢复执行，随后执行只读探针确认恢复状态（预案编号 SOP-WFL-05）。"
+    },
+    {
+      "case_id": "ID-024",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-WFL-4178 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        3157,
+        3295
+      ],
+      "golden_excerpt": "### 故障码 ERR-WFL-4178\n触发阈值参数：`CITEFLOW_WFL_GUARD_LIMIT_6X`（默认值 90 秒）。标准处置动作：校验租约过期时间戳后通过幂等 request_id 恢复执行，随后执行只读探针确认恢复状态（预案编号 SOP-WFL-06）。"
+    },
+    {
+      "case_id": "ID-025",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-ING-4113 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        3320,
+        3454
+      ],
+      "golden_excerpt": "### 故障码 ERR-ING-4113\n触发阈值参数：`CITEFLOW_ING_GUARD_LIMIT_1X`（默认值 15 秒）。标准处置动作：隔离损坏的 PDF 对象流并将状态标记为需要人工复核，随后执行只读探针确认恢复状态（预案编号 SOP-ING-01）。"
+    },
+    {
+      "case_id": "ID-026",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-ING-4126 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        3455,
+        3589
+      ],
+      "golden_excerpt": "### 故障码 ERR-ING-4126\n触发阈值参数：`CITEFLOW_ING_GUARD_LIMIT_2X`（默认值 30 秒）。标准处置动作：隔离损坏的 PDF 对象流并将状态标记为需要人工复核，随后执行只读探针确认恢复状态（预案编号 SOP-ING-02）。"
+    },
+    {
+      "case_id": "ID-027",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-ING-4139 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        3590,
+        3724
+      ],
+      "golden_excerpt": "### 故障码 ERR-ING-4139\n触发阈值参数：`CITEFLOW_ING_GUARD_LIMIT_3X`（默认值 45 秒）。标准处置动作：隔离损坏的 PDF 对象流并将状态标记为需要人工复核，随后执行只读探针确认恢复状态（预案编号 SOP-ING-03）。"
+    },
+    {
+      "case_id": "ID-028",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-ING-4152 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        3725,
+        3859
+      ],
+      "golden_excerpt": "### 故障码 ERR-ING-4152\n触发阈值参数：`CITEFLOW_ING_GUARD_LIMIT_4X`（默认值 60 秒）。标准处置动作：隔离损坏的 PDF 对象流并将状态标记为需要人工复核，随后执行只读探针确认恢复状态（预案编号 SOP-ING-04）。"
+    },
+    {
+      "case_id": "ID-029",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-ING-4165 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        3860,
+        3994
+      ],
+      "golden_excerpt": "### 故障码 ERR-ING-4165\n触发阈值参数：`CITEFLOW_ING_GUARD_LIMIT_5X`（默认值 75 秒）。标准处置动作：隔离损坏的 PDF 对象流并将状态标记为需要人工复核，随后执行只读探针确认恢复状态（预案编号 SOP-ING-05）。"
+    },
+    {
+      "case_id": "ID-030",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-ING-4178 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        3995,
+        4129
+      ],
+      "golden_excerpt": "### 故障码 ERR-ING-4178\n触发阈值参数：`CITEFLOW_ING_GUARD_LIMIT_6X`（默认值 90 秒）。标准处置动作：隔离损坏的 PDF 对象流并将状态标记为需要人工复核，随后执行只读探针确认恢复状态（预案编号 SOP-ING-06）。"
+    },
+    {
+      "case_id": "ID-031",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-AUD-4113 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        4154,
+        4289
+      ],
+      "golden_excerpt": "### 故障码 ERR-AUD-4113\n触发阈值参数：`CITEFLOW_AUD_GUARD_LIMIT_1X`（默认值 15 秒）。标准处置动作：比对磁盘 SHA-256 摘要清单与数据库活跃记录差异，随后执行只读探针确认恢复状态（预案编号 SOP-AUD-01）。"
+    },
+    {
+      "case_id": "ID-032",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-AUD-4126 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        4290,
+        4425
+      ],
+      "golden_excerpt": "### 故障码 ERR-AUD-4126\n触发阈值参数：`CITEFLOW_AUD_GUARD_LIMIT_2X`（默认值 30 秒）。标准处置动作：比对磁盘 SHA-256 摘要清单与数据库活跃记录差异，随后执行只读探针确认恢复状态（预案编号 SOP-AUD-02）。"
+    },
+    {
+      "case_id": "ID-033",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-AUD-4139 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        4426,
+        4561
+      ],
+      "golden_excerpt": "### 故障码 ERR-AUD-4139\n触发阈值参数：`CITEFLOW_AUD_GUARD_LIMIT_3X`（默认值 45 秒）。标准处置动作：比对磁盘 SHA-256 摘要清单与数据库活跃记录差异，随后执行只读探针确认恢复状态（预案编号 SOP-AUD-03）。"
+    },
+    {
+      "case_id": "ID-034",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-AUD-4152 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        4562,
+        4697
+      ],
+      "golden_excerpt": "### 故障码 ERR-AUD-4152\n触发阈值参数：`CITEFLOW_AUD_GUARD_LIMIT_4X`（默认值 60 秒）。标准处置动作：比对磁盘 SHA-256 摘要清单与数据库活跃记录差异，随后执行只读探针确认恢复状态（预案编号 SOP-AUD-04）。"
+    },
+    {
+      "case_id": "ID-035",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-AUD-4165 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        4698,
+        4833
+      ],
+      "golden_excerpt": "### 故障码 ERR-AUD-4165\n触发阈值参数：`CITEFLOW_AUD_GUARD_LIMIT_5X`（默认值 75 秒）。标准处置动作：比对磁盘 SHA-256 摘要清单与数据库活跃记录差异，随后执行只读探针确认恢复状态（预案编号 SOP-AUD-05）。"
+    },
+    {
+      "case_id": "ID-036",
+      "category": "exact_identifier",
+      "question": "生产环境报错 ERR-AUD-4178 时对应的阈值配置参数与标准预案编号是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001003",
+      "golden_span": [
+        4834,
+        4969
+      ],
+      "golden_excerpt": "### 故障码 ERR-AUD-4178\n触发阈值参数：`CITEFLOW_AUD_GUARD_LIMIT_6X`（默认值 90 秒）。标准处置动作：比对磁盘 SHA-256 摘要清单与数据库活跃记录差异，随后执行只读探针确认恢复状态（预案编号 SOP-AUD-06）。"
+    },
+    {
+      "case_id": "HN-001",
+      "category": "hard_negative",
+      "question": "正式在编员工在“年度带薪年休假折算”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        181,
+        253
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对年度带薪年休假折算：连续工龄满1年不满10年享有5天法定年假及3天司龄福利假，离职未休法定部分按日工资300%折算。"
+    },
+    {
+      "case_id": "HN-002",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“年度带薪年休假折算”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        254,
+        309
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对年度带薪年休假折算：按实际出勤日计发日薪，不享有带薪年休假及离职未休折算补偿。"
+    },
+    {
+      "case_id": "HN-003",
+      "category": "hard_negative",
+      "question": "正式在编员工在“晚间加班交通保障”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        436,
+        493
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对晚间加班交通保障：工作日21:30后下班可通过企业打车软件免垫付叫车，单程限额85元。"
+    },
+    {
+      "case_id": "HN-004",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“晚间加班交通保障”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        494,
+        558
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对晚间加班交通保障：原则上不安排晚间延时工作；确需留守须于20:30前离场并领取30元定额交通券。"
+    },
+    {
+      "case_id": "HN-005",
+      "category": "hard_negative",
+      "question": "正式在编员工在“商业补充医疗理赔”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        685,
+        744
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对商业补充医疗理赔：转正次月起自动纳入团体商业医疗险，门诊年度免赔额200元后按85%赔付。"
+    },
+    {
+      "case_id": "HN-006",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“商业补充医疗理赔”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        745,
+        803
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对商业补充医疗理赔：仅投保职场意外伤害险，日常普通疾病门诊不纳入团体商业补充医疗赔付。"
+    },
+    {
+      "case_id": "HN-007",
+      "category": "hard_negative",
+      "question": "正式在编员工在“异地调动安家补贴”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        930,
+        988
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对异地调动安家补贴：因组织架构调整跨省常驻满12个月，一次性发放税前8000元搬迁安家费。"
+    },
+    {
+      "case_id": "HN-008",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“异地调动安家补贴”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        989,
+        1040
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对异地调动安家补贴：合同约定固定工作地，不适用跨省调动搬迁安家补贴政策。"
+    },
+    {
+      "case_id": "HN-009",
+      "category": "hard_negative",
+      "question": "正式在编员工在“专业资格认证奖励”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        1167,
+        1230
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对专业资格认证奖励：考取岗位关联国家级或云厂商高级认证，凭证书原件报销100%考试费并奖1000元。"
+    },
+    {
+      "case_id": "HN-010",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“专业资格认证奖励”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        1231,
+        1287
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对专业资格认证奖励：个人考证费用自理，可申请考试当日无薪事假但不予报销考试报名费。"
+    },
+    {
+      "case_id": "HN-011",
+      "category": "hard_negative",
+      "question": "正式在编员工在“笔记本电脑自购补贴”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        1418,
+        1481
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对笔记本电脑自购补贴：入职满3年可申请BYOD自购办公电脑补贴，每月随薪发放220元，持续24个月。"
+    },
+    {
+      "case_id": "HN-012",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“笔记本电脑自购补贴”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        1482,
+        1541
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对笔记本电脑自购补贴：统一领用行政资产库标准加密终端，离场归还，不开放BYOD自购补贴。"
+    },
+    {
+      "case_id": "HN-013",
+      "category": "hard_negative",
+      "question": "正式在编员工在“高温防暑降温津贴”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        1668,
+        1723
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对高温防暑降温津贴：每年6月至9月户外及机房巡检岗按每月300元标准发放防暑降温费。"
+    },
+    {
+      "case_id": "HN-014",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“高温防暑降温津贴”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        1724,
+        1782
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对高温防暑降温津贴：现场作业期间由行政每日配发清凉饮品包，不单独计发月度现金防暑津贴。"
+    },
+    {
+      "case_id": "HN-015",
+      "category": "hard_negative",
+      "question": "正式在编员工在“年度健康体检套餐”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        1909,
+        1968
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对年度健康体检套餐：每年第三季度享有价值900元的三甲医院或连锁机构全面体检额度及半天公假。"
+    },
+    {
+      "case_id": "HN-016",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“年度健康体检套餐”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        1969,
+        2025
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对年度健康体检套餐：入职提供近三个月常规体检合格证明即可，不参加年度团体福利体检。"
+    },
+    {
+      "case_id": "HN-017",
+      "category": "hard_negative",
+      "question": "正式在编员工在“内部推荐伯乐奖金”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        2152,
+        2212
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对内部推荐伯乐奖金：成功内推P7及以上核心技术岗且被推荐人过试用期，发放税前6000元伯乐奖。"
+    },
+    {
+      "case_id": "HN-018",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“内部推荐伯乐奖金”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        2213,
+        2276
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对内部推荐伯乐奖金：可提交内推简历线索，被推荐人转正后发放500元购物卡答谢，不适用正式伯乐奖。"
+    },
+    {
+      "case_id": "HN-019",
+      "category": "hard_negative",
+      "question": "正式在编员工在“突发住院慰问金”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        2400,
+        2453
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对突发住院慰问金：因病住院治疗超过3天，工会予以1200元住院慰问金及果篮探望。"
+    },
+    {
+      "case_id": "HN-020",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“突发住院慰问金”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        2454,
+        2511
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对突发住院慰问金：由所属团队负责人协调排班交接并送达果篮关怀，不发放工会现金慰问金。"
+    },
+    {
+      "case_id": "HN-021",
+      "category": "hard_negative",
+      "question": "正式在编员工在“保密竞业限制补偿”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        2639,
+        2701
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对保密竞业限制补偿：涉密核心岗离职启动竞业限制期间，按离职前12个月平均月薪的35%按月发放补偿。"
+    },
+    {
+      "case_id": "HN-022",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“保密竞业限制补偿”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        2702,
+        2755
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对保密竞业限制补偿：签署常规商业秘密保密承诺书，离场不启动带薪竞业限制条款。"
+    },
+    {
+      "case_id": "HN-023",
+      "category": "hard_negative",
+      "question": "正式在编员工在“专利发明署名激励”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        2883,
+        2941
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对专利发明署名激励：职务发明获国家发明专利授权后，第一发明人获发5000元知识产权专项奖。"
+    },
+    {
+      "case_id": "HN-024",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“专利发明署名激励”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        2942,
+        3005
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对专利发明署名激励：参与研发成果署名权受保护，实质奖励折算进优秀实习评定，不单独发放专利现金奖。"
+    },
+    {
+      "case_id": "HN-025",
+      "category": "hard_negative",
+      "question": "正式在编员工在“产假与育儿假衔接”上的具体核算标准或待遇规定是什么？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        3133,
+        3191
+      ],
+      "golden_excerpt": "【正式在编员工适用条款】针对产假与育儿假衔接：符合法规生育子女除法定产假外，子女满3周岁前每年享有10天带薪育儿假。"
+    },
+    {
+      "case_id": "HN-026",
+      "category": "hard_negative",
+      "question": "实习生与兼职顾问是否享有“产假与育儿假衔接”？具体按什么规则执行？",
+      "answerable": true,
+      "doc_id": "00000000-0000-0000-0000-000000001004",
+      "golden_span": [
+        3192,
+        3253
+      ],
+      "golden_excerpt": "【实习生与兼职顾问适用条款】针对产假与育儿假衔接：实习协议期内如遇个人生育安排，可协商中止实习协议并保留返岗优先录用资格。"
+    },
+    {
+      "case_id": "GRD-001",
+      "category": "unanswerable_or_expired",
+      "question": "员工自驾私家车出差每公里可以报销多少元燃油磨损补贴？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-002",
+      "category": "unanswerable_or_expired",
+      "question": "驻外满半年能否报销家属探亲的往返头等舱机票？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-003",
+      "category": "unanswerable_or_expired",
+      "question": "个人办理商业健身房年卡每年可以报销多少运动基金？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-004",
+      "category": "unanswerable_or_expired",
+      "question": "公司宠物寄养补贴在员工出差期间每天限额多少元？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-005",
+      "category": "unanswerable_or_expired",
+      "question": "员工购买个人商业养老金是否有公司 1:1 配比补贴？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-006",
+      "category": "unanswerable_or_expired",
+      "question": "在职攻读非全日制博士学位的学费报销比例是多少？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-007",
+      "category": "unanswerable_or_expired",
+      "question": "故障码 ERR-GW-9999 触发时的自动回滚脚本路径是什么？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-008",
+      "category": "unanswerable_or_expired",
+      "question": "故障码 ERR-VEC-8888 对应的向量分片修复命令是什么？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-009",
+      "category": "unanswerable_or_expired",
+      "question": "海外差旅在南极科考站的特殊极地津贴标准是多少美元？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-010",
+      "category": "unanswerable_or_expired",
+      "question": "员工结婚礼金与生育礼金在 2026 年的发放金额分别是多少？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-011",
+      "category": "unanswerable_or_expired",
+      "question": "公司内部员工购车免息贷款的最高授信额度是多少万元？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-012",
+      "category": "unanswerable_or_expired",
+      "question": "远程居家办公期间的家庭宽带费与电费每月定额补贴多少？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-013",
+      "category": "unanswerable_or_expired",
+      "question": "实习生转正签字费（Sign-on Bonus）的统一发放标准是多少？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-014",
+      "category": "unanswerable_or_expired",
+      "question": "年度优秀团队海外团建旅游的人均预算上限是多少元？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-015",
+      "category": "unanswerable_or_expired",
+      "question": "员工子女入托幼儿园的每月托育补贴报销标准是多少？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-016",
+      "category": "unanswerable_or_expired",
+      "question": "高管专车司机的节假日待命津贴按每小时多少元核算？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-017",
+      "category": "unanswerable_or_expired",
+      "question": "生产故障码 ERR-MCP-7777 的熔断恢复冷却时间是多少秒？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-018",
+      "category": "unanswerable_or_expired",
+      "question": "企业微信外部客户群红包营销费用的单日核销上限是多少？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-019",
+      "category": "unanswerable_or_expired",
+      "question": "员工配戴角膜塑形镜或激光近视手术能否走补充医疗报销？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-020",
+      "category": "unanswerable_or_expired",
+      "question": "周末自愿到岗学习期间的免费晚餐餐标是多少元？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-021",
+      "category": "unanswerable_or_expired",
+      "question": "跨国并购尽职调查团队的保密津贴按日薪的百分之多少发放？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-022",
+      "category": "unanswerable_or_expired",
+      "question": "核心机房断电超过 24 小时后的卫星链路租用预算上限是多少？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-023",
+      "category": "unanswerable_or_expired",
+      "question": "外包驻场人员考取 PMP 证书后公司奖励多少现金？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-024",
+      "category": "unanswerable_or_expired",
+      "question": "离职员工返聘时的司龄累计折算系数具体是多少？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-025",
+      "category": "unanswerable_or_expired",
+      "question": "公司食堂夜宵档口对外部访客的免单接待额度是多少？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    },
+    {
+      "case_id": "GRD-026",
+      "category": "unanswerable_or_expired",
+      "question": "长期病假超过 6 个月后的期权加速行权折算比例是多少？",
+      "answerable": false,
+      "doc_id": null,
+      "golden_span": null,
+      "golden_excerpt": null
+    }
+  ]
+}

@@ -25,5 +25,6 @@
 - [用户和空间成员](0026-user-workspace-access.md)、[文档状态选择](0027-scoped-document-status-selection.md)
 - [Agent运行统计](0028-agent-run-metrics.md)、[Cookie会话](0030-persistent-web-cookie-session.md)
 - [HTTP排错编号](0031-server-http-trace.md)
+- [结构感知切块、PG 双路索引下推与 SSE Trace 回放](0033-structure-chunking-pg-hybrid-and-trace-replay.md)
 
 其他编号保留专项评测和历史过程，按文件标题选读；凭据说明不属于自动阅读或问题反馈范围。

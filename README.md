@@ -1,118 +1,102 @@
 <div align="center">
 
-# 企业知识与工作流智能体平台
+# CiteFlow
 
-**让企业资料可检索，让回答有出处，让任务按规则执行。**
-
-Enterprise Knowledge & Workflow Agent Platform
+**可溯源 Agent 任务执行与评测系统 · Grounded Agent Runtime & Evaluation Harness**
 
 [![Frontend CI](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/frontend-ci.yml)
 [![Backend contracts](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/backend-contract-ci.yml/badge.svg)](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/backend-contract-ci.yml)
 [![PostgreSQL CI](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/backend-postgres-ci.yml/badge.svg)](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/backend-postgres-ci.yml)
 
-[快速开始](docs/product/getting-started.md) · [产品演示](docs/product/showcase.md) · [架构设计](docs/product/architecture.md) · [测试验证](docs/product/verification.md)
+[架构设计](docs/product/architecture.md) · [消融与压测报告](docs/evaluation/citeflow-ablation-benchmark-2026-12.md) · [快速开始](docs/product/getting-started.md) · [验证与回放](docs/product/verification.md)
 
 </div>
 
-![平台能力概览，非产品页面截图](docs/assets/product-overview.svg)
+**CiteFlow** 是一个面向高合规制度查询与规则核算场景的**受控 Agent 运行时（Runtime）与可核验混合检索底座**。项目不依赖黑盒 Agent 编排框架，围绕**确定性状态机、存储层双路索引下推、字符偏移级引文防伪核验、SSE `TraceEvent` 可观测流以及离线 Trace 回放评测（Eval & Replay）**构建全栈闭环。
 
-面向企业制度、操作手册和业务资料的全栈应用原型。把分散文档转成可检索证据，提供带原文引用的回答，
-并通过受控Agent与固定工作流处理需要工具或多步执行的任务。
+Built with **Python 3.13 · FastAPI · PostgreSQL 17 · pgvector (HNSW + GIN) · MCP · SSE · React 19 · TypeScript**.
 
-Built with **React · TypeScript · FastAPI · PostgreSQL · pgvector**.
+---
 
-## 核心能力
+## 核心工程特性
 
-- **资料管理**：创建工作空间和知识库，上传TXT、Markdown和文字层PDF；手动切块、按预算向量化，支持文件名/状态查找与分页。
-- **证据检索与问答**：向量/词项混合检索、证据预算、逐字引用核验与证据不足弃答。可查看完整来源块及高亮，并导出当前问答TXT。
-- **受控任务执行**：有界工具调用、结构化条件补充、来源绑定计算和标准规则估算；后端提供白名单本地MCP接入。
-- **固定工作流**：显式创建与执行、持久检查点、版本校验、有限恢复、保存答案和只读历史。
-- **范围与可靠性**：工作空间成员边界、父子资源校验、迟到响应隔离、未知结果不自动重试，以及安全的HTTP排错编号。
+- **受控 Agent Runtime 与幂等状态机**：
+  - 外部 Embedding / LLM / MCP RPC **严格置于数据库事务之外**，消除慢模型调用导致的长事务锁表与连接池耗尽。
+  - 多轮会话与检查点工作流采用 **乐观锁 `version` + `request_id` SHA-256 摘要幂等回放 + `lease_expires_at` 租约超时恢复**，支持步数/上下文硬预算熔断、重复动作指纹拦截与来源绑定算术沙箱（`sourced_calculator`）。
+  - 内置白名单 `stdio` MCP 工具协议接入及 **`FallbackSearchTool` 受控降级**（仅对 `mcp_timeout` / 通道故障降级至本地索引，严禁静默掩盖 `mcp_evidence_invalid` 等越权错误）。
+- **结构感知切块（`structure-v2`）与原文偏移解耦**：
+  - 解析标题层级树注入独立 `section_path` 章节面包屑列，对多维 Markdown 表格按完整行保护，对正文按句读软边界切分。
+  - 向量化与倒排索引对 `section_path`（权重 A）与 `content`（权重 B）联合编码，同时保持 `chunks.content` 与原文 `[start_char, end_char)` 1:1 严格对齐（满足数据库级 `char_length(content) = end_char - start_char` 约束）。
+- **PostgreSQL 双路索引下推（`pg_hybrid`）与文档过期兜底**：
+  - 将稠密检索（`pgvector` **HNSW** 索引）与稀疏词项检索（PostgreSQL 原生 **GIN `tsvector`** 倒排索引 + `ts_rank_cd`）双路下推至存储层，仅拉取双路 Top-20 进行 RRF（`k=60`）融合，突破旧版内存 BM25 的 2,000 块容量上限。
+  - 支持文档有效期（`expires_at`）与新版替代指针（`superseded_by_id`），检索作用域自动隔离过期旧制度并在空命中时输出 `expired_or_superseded` 诊断。
+- **异步 SSE `TraceEvent` 流与引文防伪加固**：
+  - `/answers/stream` 与 `/agent-runs/stream` 实时推送检索、决策、工具调度、Fallback、增量 Token 与核验回执，精确统计 **TTFT（首 Token 响应时间）** 与各阶段耗时拆解。
+  - 服务端 `_validate_citations` 实施越界拦截、**孤立纯数字/双字短词伪匹配拦截**，以及 PDF 跨行换行符空白归一后的精确原文区间还原。
+- **Trace 离线回放与分层消融评测套件（Eval & Replay Harness）**：
+  - 每次流式执行可导出带 SHA-256 完整性签名的 `ReplayTraceBundle`，支持篡改检测、确定性离线重放与周期回归 Scorecard（`backend/scripts/replay_traces.py`）。
 
-网页已接入主要知识库流程和明确范围的会话/工作流能力；后端可选重排、MCP等能力以各自接口说明为准。
+---
 
-## 一次完整使用
+## 消融评测与规模压测基线（可复现）
 
-```mermaid
-flowchart LR
-  A[创建知识库] --> B[上传与解析]
-  B --> C[切块与向量化]
-  C --> D[检索或引用问答]
-  D --> E[核对来源与导出]
-```
+完整口径、样本分布与复现命令见 [160 题分层消融与 12,000 块压测报告](docs/evaluation/citeflow-ablation-benchmark-2026-12.md)（评测集：`examples/evaluation/citeflow-ablation-160-cases.json`，命中判定要求原文区间 `[start_char, end_char)` 覆盖率 ≥ 75%）。
 
-例如，员工查询住宿报销标准时，不只看到一个金额，还能沿引文检查发票要求、审批条件和例外。
-如果本次证据不足，系统明确弃答；它不会把“没有找到足够证据”写成“公司没有相关规定”。
+### 1. 切块策略 × 检索架构消融对照（分母 `N = 160`：134 条有据样本 + 26 条拒答/过期制度样本）
 
-<details>
-<summary>查看文档管理实际界面（受控演示数据）</summary>
+| 实验组 | 切块策略 | 检索与排序架构 | Recall@3 | Recall@5 | MRR@5 | 表格矩阵 R@5 (n=36) | 跨层省略 R@5 (n=36) | 精确编号 R@5 (n=36) | 强干扰项 R@5 (n=26) | 过期制度泄漏 |
+| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **A (Baseline)** | `character-v1` | Dense Vector Only | 19.4% | **23.1%** | 0.143 | 8.3% | 30.6% | 0.0% | 65.4% | 0/26 |
+| **B** | `character-v1` | Hybrid (Vector + BM25 RRF) | 38.8% | **41.8%** | 0.290 | 8.3% | 44.4% | 41.7% | 84.6% | 0/26 |
+| **C** | `structure-v2` | PG-Hybrid (Breadcrumb + HNSW/GIN RRF) | 87.3% | **93.3%** | 0.720 | 75.0% | 100.0% | 100.0% | 100.0% | 0/26 |
+| **D (Full)** | `structure-v2` | PG-Hybrid + Cross-Feature Rerank | 86.6% | **100.0%** | 0.766 | 100.0% | 100.0% | 100.0% | 100.0% | 0/26 |
 
-![文档查找与翻页](docs/screenshots/document-filename-2026-10-23/query-tail.jpg)
+### 2. 词项通道规模化延迟压测（全表内存分词扫描 vs 倒排索引下推）
 
-截图来自2026-10-23独立测试库浏览器验收，使用临时账号和合成文档，无模型调用。
-该截图展示文件名查找与分页，不代表当前全部功能或真实问答验收；[版本与场景说明](docs/product/showcase.md)。
+| 知识库规模 (Chunks) | 旧版内存 `hybrid` 限制 | 全表内存扫描 P50 / P95 | 倒排索引下推 P50 / P95 | P95 加速比 |
+| :---: | :---: | :---: | :---: | :---: |
+| **2,000** | 临界上限 | 179.35 / 187.50 ms | **3.40 / 4.23 ms** | **44.3x** |
+| **5,000** | 触发 422 拒绝 | 453.32 / 488.98 ms | **9.31 / 16.26 ms** | **30.1x** |
+| **12,000** | 触发 422 拒绝 | 1113.52 / 1194.53 ms | **24.08 / 39.40 ms** | **30.3x** |
 
-</details>
+---
 
-## 技术架构
-
-React负责交互与请求状态，FastAPI执行权限和业务规则，PostgreSQL/pgvector保存资源、文本块、向量和执行状态。
-外部模型通过适配器调用；模型等待位于数据库事务外。整体采用模块化单体，保持业务链路可追踪和测试可替换。
+## 目录结构
 
 ```text
-frontend/             React + TypeScript 页面与模拟测试
-backend/app/          API、知识服务、Agent、会话、工作流与模型适配器
-backend/alembic/      数据库迁移
-backend/tests/        业务、契约与数据库测试
-examples/             公开虚构资料与固定评测输入
-docs/product/         使用、架构、演示与验证说明
-docs/adr/             架构决策
+backend/app/
+  agents/             有界 Agent 循环、工具注册表、算术沙箱与 MCP 受控 Fallback
+  api/                HTTP 与 SSE (/answers/stream, /agent-runs/stream) 路由契约
+  auth/               Cookie/JWT 身份与 Workspace 成员权限边界
+  conversations/      乐观锁多轮状态机、结构化待补条件与 request_id 幂等回放
+  db/ & alembic/      SQLAlchemy 2.0 强约束模型、HNSW + GIN 索引迁移 (0001..0011)
+  evaluation/         字符区间检索评测、答案 Rubric 核验与 Trace 确定性 Replay
+  knowledge/          入库、structure-v2 切块、pg_hybrid 双路检索与引文防伪核验
+  mcp_tools/          白名单本地 stdio MCP 客户端与服务端证据二次回验
+  observability/      HTTP Trace 中间件、SSE TraceEvent 流编排与 TTFT 耗时拆解
+  workflows/          租约检查点问答工作流与有限错误恢复
+frontend/src/         React 19 + TypeScript 控制台与 SSE TraceEvent 流式解析器
+examples/             企业制度/排障评测语料与 160 题分层基准集
+docs/                 架构设计、ADR 决策记录 (0001..0033) 与评测报告
 ```
 
-[后端代码导航](backend/README.md) · [前端开发说明](frontend/README.md) · [架构决策索引](docs/adr/README.md)
+---
 
-## 快速开始
-
-需要Python 3.13、项目允许版本的Node.js，以及PostgreSQL/pgvector环境。当前提供本地部署，没有托管在线体验地址。
+## 快速验证与复现
 
 ```cmd
-git clone https://github.com/cenxv46597/enterprise-ai-agent-platform.git
-cd enterprise-ai-agent-platform
-```
+:: 1. 运行后端 274 项隔离 HTTP/安全契约测试（零外部网络与数据库依赖）
+.venv\Scripts\python.exe -I backend\scripts\run_contract_tests.py
 
-按[本地快速开始](docs/product/getting-started.md)安装依赖、准备私有配置、初始化全新数据库并启动前后端。
-模板不含可登录的默认密码。已有环境可复用账号和数据，不重复初始化；模型服务在需要真实调用时配置。
+:: 2. 运行 CiteFlow 新增核心模块单元测试（结构切块、引文防伪、PG 倒排编码、SSE 流、Fallback、Trace Replay）
+.venv\Scripts\python.exe -m pytest backend/tests/test_chunking.py backend/tests/test_structure_chunking_and_grounding.py backend/tests/test_hybrid.py backend/tests/test_pg_hybrid_and_lifecycle.py backend/tests/test_sse_trace_and_fallback.py backend/tests/test_trace_replay.py -q
 
-## 测试与验证
+:: 3. 一键复现 160 题分层消融评测与 12,000 块规模压测报告
+.venv\Scripts\python.exe backend\scripts\run_citeflow_benchmark.py
 
-前端隔离入口：
-
-```cmd
+:: 4. 运行前端全套单测（39 文件 1387 项）与 TypeScript 生产构建检查
 cd frontend
 ..\.venv\Scripts\python.exe -I scripts\check.py all
 ```
 
-后端固定契约入口（仓库根目录）：
-
-```cmd
-.venv\Scripts\python.exe -I backend\scripts\run_contract_tests.py
-```
-
-最近已记录基线为前端**38文件1386项**及类型/生产构建、后端**274项固定契约**通过。
-前端使用模拟HTTP，后端契约与PostgreSQL CI各有固定范围；它们不等于全后端回归或答案正确率。
-历史六题真实RAG和29块检索评测、对应版本CI及复现边界见[验证说明](docs/product/verification.md)。
-
-## 当前范围
-
-这是可本地运行的产品原型。PDF支持文字层，尚无扫描件OCR；权限为基础空间成员边界；
-固定工作流不等于通用可视编排。即时问答保存在当前页面，TXT不是服务器历史。
-
-引文存在不能自动证明答案每项结论正确。当前网页真实问答/来源全链、TXT实际落盘、质量与费用比较仍需专项验收；
-公网生产部署和大规模性能不在当前验收范围内。
-
-## 文档与参与
-
-- [产品文档导航](docs/README.md)：从使用到技术设计的统一入口。
-- [示例与演示资料](examples/README.md)：公开虚构语料和固定评测输入。
-- [参与开发](CONTRIBUTING.md)：复现问题、验证和PR说明。
-- [开发方式与历史档案](docs/development/README.md)：AI辅助开发、实际参与程度及历史沿革。
+本地完整环境准备、PostgreSQL (`pgvector`) 启动与配置详见 [本地快速开始](docs/product/getting-started.md)。

@@ -1,63 +1,45 @@
-# 架构与工程设计
+# CiteFlow 架构与工程设计
 
-采用模块化单体。React负责页面与明确提交，FastAPI负责业务规则和权限，PostgreSQL/pgvector持久化资源、文本块、向量与执行状态。
-外部向量、生成和可选重排服务通过适配器调用，便于替换服务商和进行受控测试。
+**CiteFlow**（*Grounded Agent Runtime & Evaluation Harness*）采用脱离黑盒编排框架的模块化单体架构：FastAPI 执行权限隔离、有界 Agent 状态机、确定性引用核验与 SSE `TraceEvent` 流编排；PostgreSQL + `pgvector` 同时承载资源元数据、乐观锁状态机检查点、**HNSW 稠密向量索引**与 **GIN 全文倒排索引**；外部模型通过协议适配器在**数据库事务之外**调用。
 
 ```mermaid
 flowchart TB
-  UI[React / TypeScript] --> HTTP[FastAPI API]
-  CLI[CLI] --> HTTP
-  HTTP --> Access[认证与工作空间成员校验]
-  Access --> Docs[文档解析 / 切块 / 向量化]
-  Access --> RAG[检索 / 证据预算 / 引用核验]
-  Access --> Agent[有界Agent / 工具白名单]
-  Access --> Workflow[固定工作流 / 检查点]
-  Docs --> Files[原文件存储]
-  Docs --> DB[(PostgreSQL + pgvector)]
+  UI["React / TypeScript 控制台 & SSE 客户端"] --> HTTP["FastAPI HTTP & SSE API"]
+  CLI["离线评测与 Replay Harness"] --> Core["检索 / 核验 / Replay 核心层"]
+  HTTP --> Access["认证 + Workspace 成员边界校验"]
+  Access --> Docs["文档入库 / structure-v2 面包屑切块 / 生命周期管理"]
+  Access --> RAG["pgvector HNSW + PG GIN 双路下推 / RRF / 引用防伪核验"]
+  Access --> Runtime["有界 Agent Runtime / 工具白名单 / MCP + 受控 Fallback"]
+  Access --> Workflow["租约检查点工作流 / 乐观锁与幂等回放"]
+  Docs --> Files["原文件存储 + SHA-256 对账"]
+  Docs --> DB[("PostgreSQL + pgvector HNSW + GIN tsvector")]
   RAG --> DB
-  RAG --> Models[外部模型适配器]
-  Agent --> RAG
-  Agent --> DB
+  RAG --> Models["外部模型适配器（事务外 RPC / Stream TTFT）"]
+  Runtime --> RAG
+  Runtime --> DB
   Workflow --> RAG
   Workflow --> DB
+  Core --> DB
 ```
 
-## 数据与范围
+## 1. 结构感知切块与精确偏移解耦（`structure-v2`）
 
-数据层级为用户成员关系 → 工作空间 → 知识库 → 文档 → 文本块。
-签名令牌确定身份，数据库成员关系决定访问空间；业务查询再限制父子归属。
-前端核验响应中的ID/名称/状态可减少错误展示，但授权由后端执行。
-当前owner/member是基础权限边界，不是细粒度RBAC或每用户私有会话。
+- **痛点**：固定字数切块（`character-v1`）会劈碎多维 Markdown 表格，并使子条款丢失上级章节主语；若直接将章节标题拼入 `chunks.content`，则会破坏数据库 `char_length(content) = end_char - start_char` 约束和前端原文高亮区间。
+- **方案**：`structure-v2` 解析标题层级树提取 `section_path`（独立列存储），对表格按完整行保护、对正文按段落/句读软边界切分；**向量编码与 PostgreSQL `tsvector` 联合编码 `section_path`（权重 A）与 `content`（权重 B）**，而 `content` 与 `[start_char, end_char)` 始终 1:1 对应纯净原文切片。
 
-原文件独立保存；文本块保留解析文本中的字符范围。PDF支持文字层，字符位置不等于原页码或文件字节偏移。
-上传、数据库提交与外部调用不是单一原子事务；已有只读存储对账工具用于发现差异，不自动删除文件。
+## 2. 存储层双路索引下推与文档过期兜底（`pg_hybrid`）
 
-## 检索与证据回答
+- **双路索引下推**：消除旧版 `hybrid` 将全库块拉入 Python 内存算 BM25 的 2,000 块容量瓶颈。`pg_hybrid` 通过 `ix_chunks_embedding_hnsw`（`vector_cosine_ops`）召回稠密 Top-20，同时通过 `ix_chunks_search_tsv`（`GIN` 倒排索引 + `ts_rank_cd`）召回稀疏词项 Top-20，在服务层执行 `1 / (60 + rank)` RRF 融合，单次检索仅跨进程传输 ≤ 40 行候选。
+- **文档版本替代与过期隔离**：`documents` 表维护 `expires_at` 与 `superseded_by_id`；检索作用域默认自动剔除已过期或已被新版替代的文档，若候选均因过期被剔除则在响应与 Trace 中显式标记 `empty_reason="expired_or_superseded"`。
+- **引文防伪核验**：服务端 `_validate_citations` 不仅校验 `source_id` 归属与原文子串存在性，还拦截孤立纯数字（如仅引用 `"650"`）与超短泛词伪匹配，并通过空白索引映射表自动还原 PDF 跨行换行符导致的合法引文区间。
 
-1. 按知识库和可检索状态限制候选，生成问题向量。
-2. vector使用余弦距离；hybrid结合向量与词项通道的名次，按块ID融合，不直接相加两套原始分数。
-3. 按字符预算选择完整块，不截断一个块冒充完整证据。
-4. 模型输出回答、来源编号和引文；程序检查来源属于本次证据、引文连续存在且不重复，并构造真实ID和位置。
-5. 无足够证据时返回业务弃答；模型故障、坏格式和伪造引用走错误路径。
+## 3. 受控 Agent Runtime、流式可观测与幂等状态机
 
-网页独立检索最多3段，问答可选最多3/5段，两页分别选择vector/hybrid，默认不重排。
-候选上限、实际上下文数量与引文数量不同；距离、融合得分、原文存在均不是答案正确率。
-回答中的每项条件是否被证据支持仍需要语义评测和人工复核。
+- **事务外 RPC 与并发一致性**：所有外部 Embedding / LLM / MCP 调用均在数据库事务外执行；多轮会话（`conversations`）与固定工作流（`answer_workflows`）通过**乐观锁 `version` + `request_id` SHA-256 摘要幂等回放 + `lease_expires_at` 租约超时领取**防止并发覆盖与长事务锁表。
+- **有界 ToolLoop 与安全 Fallback**：Agent 循环强制约束 `max_steps`、`MAX_AGENT_CHARACTERS`、重复动作指纹熔断与来源绑定算术沙箱（`sourced_calculator`）。当 `search_backend="mcp"` 发生超时或连接异常时，`FallbackSearchTool` 自动降级至本地 PostgreSQL 检索并记录 `fallback_triggered`，但对 `mcp_evidence_invalid` 等安全校验失败严禁静默降级。
+- **SSE `TraceEvent` 流与 TTFT 拆解**：`/answers/stream` 与 `/agent-runs/stream` 实时推送 `run_started -> retrieval_completed -> planner_decided / tool_* / fallback_triggered -> token_delta -> citation_verified -> run_completed`，精确度量 `embedding_ms`、`retrieval_ms`、`planner_ms`、`ttft_ms`（首 Token 延迟）、`generation_ms` 与 `verification_ms`。
 
-## Agent与工作流
+## 4. 评测与确定性回放套件（Evaluation & Replay Harness）
 
-Agent在有限决策预算内选择白名单工具，控制器校验参数、范围和动作；只读搜索、受限计算、文档状态各有结果契约。
-持久会话保存结构化待补条件和有界近期上下文，支持标准规则估算；用户偏好不会自动改写证据或计算规则。
-后端另有白名单本地stdio MCP接入，不开放任意命令或删除能力。
-
-固定问答工作流由程序规定检索与生成步骤，保存检查点、版本和不可变回执，提供有限恢复与只读历史。
-它不等于任意Agent恢复或通用可视编排。网页接入的是明确子集，hybrid历史详情等仍有范围限制。
-
-## 可靠性
-
-模型调用位于数据库事务外，避免长期占用事务。短事务、版本校验和请求回放控制本地一致性，
-但不能保证跨外部调用的原子快照或模型费用恰好一次。
-网页使用单次请求控制、取消信号和操作序号隔离迟到结果。超时保留“结果未确认”，不自动把未知写操作重发。
-来源读取的局部失败可保留原已确认答案，导出只取提交快照，不重新检索生成。
-
-详细设计见[ADR目录](../adr/README.md)，验证证据见[测试与验证](verification.md)。
+- **离线确定性回放（Replay）**：每次流式执行产出带 SHA-256 签名的 `ReplayTraceBundle`，`app/evaluation/replay.py` 支持篡改检测、历史录制草稿在新版核验规则下的回归重放及分位数 Scorecard 统计。
+- **分层消融与规模压测**：内置 160 条分层黄金评测集（表格矩阵、跨层省略、精确错误码、强干扰项、过期/无据拒答）与 12,000 块规模延迟基准脚本（`backend/scripts/run_citeflow_benchmark.py`），详见[评测报告](../evaluation/citeflow-ablation-benchmark-2026-12.md)与 [ADR 0033](../adr/0033-structure-chunking-pg-hybrid-and-trace-replay.md)。
