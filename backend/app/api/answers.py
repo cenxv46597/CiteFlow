@@ -1,10 +1,11 @@
 """基于指定知识库的证据问答接口。"""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from app.api.documents import EmbeddingDep
@@ -35,6 +36,7 @@ from app.providers.generation import (
 )
 from app.memory.contracts import AnswerDetail
 from app.observability.answer_errors import AnswerErrorCode
+from app.observability.streaming_pipeline import stream_answer_events
 
 
 router = APIRouter(
@@ -51,6 +53,11 @@ class ConfiguredGenerationProvider:
 
     def generate_answer(self, question: str, sources: Sequence[GenerationSource]) -> GeneratedAnswer:
         return self._provider().generate_answer(question, sources)
+
+    def iter_answer_stream(
+        self, question: str, sources: Sequence[GenerationSource],
+    ) -> Iterator[tuple[str, object]]:
+        return self._provider().iter_answer_stream(question, sources)
 
     def generate_answer_with_preferences(
         self, question: str, sources: Sequence[GenerationSource], answer_detail: AnswerDetail,
@@ -179,3 +186,46 @@ def answer(
     except RetrievalStateError:
         request.state.http_answer_error = AnswerErrorCode.RETRIEVAL_STATE_INVALID
         raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="知识库向量数据异常") from None
+
+
+@router.post("/answers/stream")
+def answer_stream(
+    workspace_id: UUID,
+    knowledge_base_id: UUID,
+    request: Request,
+    payload: AnswerRequest,
+    session: DbSession,
+    embedding_provider: EmbeddingDep,
+    generation_provider: GenerationDep,
+    rerank_provider: RerankDep,
+) -> StreamingResponse:
+    """SSE 结构化事件流问答：实时推送检索命中、增量 Token、引文核验回执与 TTFT 分段耗时。"""
+    from app.agents.engine import validate_scope
+
+    try:
+        validate_scope(session, workspace_id, knowledge_base_id)
+    except RetrievalNotFoundError:
+        request.state.http_answer_error = AnswerErrorCode.KNOWLEDGE_BASE_NOT_FOUND
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="知识库不存在") from None
+
+    trace_id = request.scope.get("state", {}).get("http_trace_id")
+    events = stream_answer_events(
+        trace_id=trace_id,
+        session=session,
+        embedding_provider=embedding_provider,
+        generation_provider=generation_provider,
+        rerank_provider=rerank_provider,
+        workspace_id=workspace_id,
+        knowledge_base_id=knowledge_base_id,
+        question=payload.question,
+        top_k=payload.top_k,
+        strategy=payload.strategy,
+        max_context_characters=Settings().generation_max_context_characters,
+        rerank=payload.rerank,
+        candidate_k=payload.candidate_k,
+    )
+    return StreamingResponse(
+        events,
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"},
+    )

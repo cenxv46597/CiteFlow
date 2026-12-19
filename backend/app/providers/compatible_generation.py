@@ -1,6 +1,6 @@
 """通过兼容接口生成带原文引用的答案，并检查响应契约。"""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 
 import httpx
 from pydantic import SecretStr, ValidationError
@@ -48,6 +48,73 @@ class OpenAICompatibleGenerationProvider:
     def generate_answer(self, question: str, sources: Sequence[GenerationSource]) -> GeneratedAnswer:
         return self._generate_answer(question, sources, None)
 
+    def generate_answer_stream(
+        self,
+        question: str,
+        sources: Sequence[GenerationSource],
+        *,
+        on_delta: Callable[[str], None] | None = None,
+        answer_detail: AnswerDetail | None = None,
+    ) -> tuple[GeneratedAnswer, float | None]:
+        """流式生成草稿并返回 (GeneratedAnswer, ttft_ms)，由上层继续执行确定性引文核验。"""
+        if answer_detail is not None and (
+            not isinstance(answer_detail, str) or answer_detail not in ANSWER_DETAIL_INSTRUCTIONS
+        ):
+            raise GenerationError("答复偏好无效")
+        self._validate_generation_inputs(question, sources)
+        try:
+            prompt = SYSTEM_PROMPT + (ANSWER_DETAIL_INSTRUCTIONS[answer_detail] if answer_detail else "")
+            result = self._chat.stream_complete(
+                prompt,
+                {
+                    "question": question.strip(),
+                    "sources": [{"source_id": source.source_id, "content": source.content} for source in sources],
+                },
+                on_delta=on_delta,
+            )
+            return GeneratedAnswer.model_validate(result.content), result.ttft_ms
+        except JsonChatTimeoutError as error:
+            raise GenerationTimeoutError(str(error)) from None
+        except JsonChatError as error:
+            raise GenerationError(str(error)) from None
+        except (ValidationError, ValueError, TypeError, RecursionError):
+            raise GenerationError("回答服务返回的答案不符合约定格式。") from None
+
+    def iter_answer_stream(
+        self,
+        question: str,
+        sources: Sequence[GenerationSource],
+        *,
+        answer_detail: AnswerDetail | None = None,
+    ) -> Iterator[tuple[str, object]]:
+        """逐帧产出 ('delta', str) 并在结束时产出 ('draft', (GeneratedAnswer, ttft_ms))。"""
+        if answer_detail is not None and (
+            not isinstance(answer_detail, str) or answer_detail not in ANSWER_DETAIL_INSTRUCTIONS
+        ):
+            raise GenerationError("答复偏好无效")
+        self._validate_generation_inputs(question, sources)
+        try:
+            prompt = SYSTEM_PROMPT + (ANSWER_DETAIL_INSTRUCTIONS[answer_detail] if answer_detail else "")
+            for kind, value in self._chat.iter_stream_complete(
+                prompt,
+                {
+                    "question": question.strip(),
+                    "sources": [{"source_id": source.source_id, "content": source.content} for source in sources],
+                },
+            ):
+                if kind == "delta":
+                    yield ("delta", value)
+                elif kind == "result":
+                    chat_res = value
+                    draft = GeneratedAnswer.model_validate(chat_res.content)  # type: ignore[union-attr]
+                    yield ("draft", (draft, chat_res.ttft_ms))  # type: ignore[union-attr]
+        except JsonChatTimeoutError as error:
+            raise GenerationTimeoutError(str(error)) from None
+        except JsonChatError as error:
+            raise GenerationError(str(error)) from None
+        except (ValidationError, ValueError, TypeError, RecursionError):
+            raise GenerationError("回答服务返回的答案不符合约定格式。") from None
+
     def generate_answer_with_preferences(
         self, question: str, sources: Sequence[GenerationSource], answer_detail: AnswerDetail,
     ) -> GeneratedAnswer:
@@ -55,9 +122,7 @@ class OpenAICompatibleGenerationProvider:
             raise GenerationError("答复偏好无效")
         return self._generate_answer(question, sources, answer_detail)
 
-    def _generate_answer(
-        self, question: str, sources: Sequence[GenerationSource], answer_detail: AnswerDetail | None,
-    ) -> GeneratedAnswer:
+    def _validate_generation_inputs(self, question: str, sources: Sequence[GenerationSource]) -> None:
         if not isinstance(question, str) or not 1 <= len(question.strip()) <= 2000:
             raise GenerationError("待回答的问题必须是 1 至 2000 字符的非空文本。")
         if isinstance(sources, (str, bytes)) or not isinstance(sources, Sequence) or not 1 <= len(sources) <= 20:
@@ -71,6 +136,11 @@ class OpenAICompatibleGenerationProvider:
             ):
                 raise GenerationError("回答资料的编号或文本格式无效。")
             source_ids.add(source.source_id)
+
+    def _generate_answer(
+        self, question: str, sources: Sequence[GenerationSource], answer_detail: AnswerDetail | None,
+    ) -> GeneratedAnswer:
+        self._validate_generation_inputs(question, sources)
         try:
             prompt = SYSTEM_PROMPT + (ANSWER_DETAIL_INSTRUCTIONS[answer_detail] if answer_detail else "")
             result = self._chat.complete(prompt, {

@@ -1,9 +1,10 @@
 """显式决策、执行、观察循环；步数与证据均有界，停止不伪装成任务完成。"""
 
+from collections.abc import Callable
 import json
 import logging
 from time import monotonic
-from typing import Literal
+from typing import Any, Literal
 from uuid import UUID, uuid4
 
 from sqlalchemy import select
@@ -85,8 +86,13 @@ def run_agent(
     initial_evidence: tuple[SearchHit, ...] = (), user_inputs: tuple[UserCount, ...] = (),
     require_calculation: bool = False,
     response_mode: Literal["knowledge", "document_status"] = "knowledge",
+    event_observer: Callable[[str, dict[str, Any]], None] | None = None,
 ) -> AgentRun:
     """调用方授权、绑定范围及任务类型；模型不能切换程序指定的回答模式。"""
+    def notify(kind: str, **payload: Any) -> None:
+        if event_observer is not None:
+            event_observer(kind, payload)
+
     run_started = monotonic()
     decision_count = tool_execution_count = 0
     if (
@@ -194,6 +200,13 @@ def run_agent(
                                    planner_ms=(monotonic() - started) * 1000))
             return failed(code)
         planner_ms = (monotonic() - started) * 1000
+        notify(
+            "planner_decided",
+            step=number,
+            action="finish" if isinstance(decision, FinishAction) else "tool",
+            tool_name=None if isinstance(decision, FinishAction) else decision.tool_name,
+            planner_ms=round(planner_ms, 2),
+        )
         if isinstance(decision, FinishAction):
             if response_mode == "document_status":
                 started = monotonic()
@@ -266,6 +279,7 @@ def run_agent(
                                    tool_call_id=call_id, status="stopped", error_code="step_limit", planner_ms=planner_ms))
             return stopped("step_limit")
         seen.add(fingerprint)  # 包括随后超时的动作；不自动重复请求。
+        notify("tool_started", step=number, tool_name=decision.tool_name, query=query)
         started = monotonic()
         try:
             # 校验拒绝、重复动作及步数保护已在前面处理；进入执行后故障也计数。
@@ -273,9 +287,12 @@ def run_agent(
             output = registry.execute(decision.tool_name, arguments,
                                       ToolContext(tuple(evidence.values()), user_inputs, tuple(calculations)))
         except ToolExecutionError as error:
+            exec_ms = (monotonic() - started) * 1000
             steps.append(AgentStep(step=number, action="tool", tool_name=decision.tool_name, query=query,
                                    tool_call_id=call_id, status="error", error_code=error.code, planner_ms=planner_ms,
-                                   execution_ms=(monotonic() - started) * 1000))
+                                   execution_ms=exec_ms))
+            notify("tool_completed", step=number, tool_name=decision.tool_name, status="error",
+                   error_code=error.code, execution_ms=round(exec_ms, 2))
             observe(decision, error_code=error.code)
             continue
         proposed = dict(evidence)
@@ -317,12 +334,16 @@ def run_agent(
             calculation = result_class(**output.calculation.model_dump(), calculation_id=len(calculations) + 1)
             calculations.append(calculation)
         ids = {chunk_id: index for index, chunk_id in enumerate(evidence, 1)}
+        exec_ms = (monotonic() - started) * 1000
         steps.append(AgentStep(step=number, action="tool", tool_name=decision.tool_name, query=query,
                                tool_call_id=call_id, status="success", evidence_ids=[ids[hit.chunk_id] for hit in output.hits],
                                calculation_id=calculation.calculation_id if calculation else None,
-                               planner_ms=planner_ms, execution_ms=(monotonic() - started) * 1000,
+                               planner_ms=planner_ms, execution_ms=exec_ms,
                                reranking=output.reranking, document_candidates=output.document_candidates,
                                document_status=output.document_status))
+        notify("tool_completed", step=number, tool_name=decision.tool_name, status="success",
+               hit_count=len(output.hits), calculation_id=calculation.calculation_id if calculation else None,
+               execution_ms=round(exec_ms, 2))
         observe(decision, evidence_ids=steps[-1].evidence_ids, calculation=calculation,
                 document_candidates=output.document_candidates, document_status=output.document_status)
         if response_mode == "document_status" and output.document_candidates is not None:
