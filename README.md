@@ -4,11 +4,11 @@
 
 **可溯源 Agent 任务执行与评测系统 · Grounded Agent Runtime & Evaluation Harness**
 
-[![Frontend CI](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/frontend-ci.yml)
-[![Backend contracts](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/backend-contract-ci.yml/badge.svg)](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/backend-contract-ci.yml)
-[![PostgreSQL CI](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/backend-postgres-ci.yml/badge.svg)](https://github.com/cenxv46597/enterprise-ai-agent-platform/actions/workflows/backend-postgres-ci.yml)
+[![Frontend CI](https://github.com/cenxv46597/CiteFlow/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/cenxv46597/CiteFlow/actions/workflows/frontend-ci.yml)
+[![Backend contracts](https://github.com/cenxv46597/CiteFlow/actions/workflows/backend-contract-ci.yml/badge.svg)](https://github.com/cenxv46597/CiteFlow/actions/workflows/backend-contract-ci.yml)
+[![PostgreSQL CI](https://github.com/cenxv46597/CiteFlow/actions/workflows/backend-postgres-ci.yml/badge.svg)](https://github.com/cenxv46597/CiteFlow/actions/workflows/backend-postgres-ci.yml)
 
-[架构设计](docs/product/architecture.md) · [消融与压测报告](docs/evaluation/citeflow-ablation-benchmark-2026-12.md) · [快速开始](docs/product/getting-started.md) · [验证与回放](docs/product/verification.md)
+[架构设计](docs/product/architecture.md) · [真实外部基准报告](docs/evaluation/bank-rag-benchmark-live-2026-12.md) · [离线消融与压测](docs/evaluation/citeflow-ablation-benchmark-2026-12.md) · [快速开始](docs/product/getting-started.md) · [验证与回放](docs/product/verification.md)
 
 </div>
 
@@ -38,7 +38,23 @@ Built with **Python 3.13 · FastAPI · PostgreSQL 17 · pgvector (HNSW + GIN) ·
 
 ---
 
-## 消融评测与规模压测基线（可复现）
+## 真实外部基准实测（Bank RAG Benchmark · CC BY 4.0）
+
+在公开第三方基准 [`Bank RAG Benchmark`](https://github.com/sjtu-suzhou-ai-zhiwei-tech/bank-rag-benchmark)（**100 份**中文银行对公账户制度 PDF、**265 页**、**450 条**官方测试题）上的 **PostgreSQL 17 + `pgvector` HNSW/GIN + `text-embedding-v4` + `deepseek-flash`** 全链路实测与排障结果，详见 [bank-rag-benchmark-live-2026-12.md](docs/evaluation/bank-rag-benchmark-live-2026-12.md)。
+
+- **450 题检索消融**（`structure-v2` + `pg_hybrid` + `max_chunks_per_doc=2` vs 基线 `character-v1` + `pgvector` HNSW）：
+  - `Doc Coverage@5`：**`66.7%` → `74.4%`（+7.7 pp）**
+  - `All-Docs Recall@5`：**`34.9%` → `46.0%`（+11.1 pp）** · `All-Docs Recall@10`：**`55.8%` → `60.0%`（+4.2 pp）**
+  - `Any-Doc Hit@5`：**`96.2%`** · `MRR@5`：**`0.803` → `0.862`** · PG 查询 P95：**`326.4 ms`**
+- **50 题分层抽样线上 `deepseek-flash` SSE 流式问答（排障优化前后对照）**：
+  - 成功回答并通过引文核验：**`7 / 50 (14.0%)` → `43 / 50 (86.0%)`（6.1×）**
+  - 引文命中官方目标 PDF 率：**`97.7%`（42 / 43）** · `ReplayTraceBundle` 回放校验通过率：**`100.0%`（44 / 44）**
+  - 首字响应 **TTFT**：P50 **`2,264 ms` → `669 ms`** / P95 **`3,180 ms` → `742 ms`**（较同步整包阻塞 P95 `8,975 ms` 快 **12.1×**）
+- **实测抓出的 4 个真实根因修复**：`to_tsquery` 冒号二次分词导致 GIN 零命中（改为 `CAST AS tsquery`）、细粒度切块多文档挤占 Top-K（新增 `max_chunks_per_doc`）、`deepseek-flash` 流式默认思考模式耗尽 `max_tokens`（显式关闭 `thinking`）、`pypdf` 中文词内硬换行误杀合法引文（去空白+标点归一并行索引定位）。
+
+---
+
+## 离线消融评测与规模压测基线（可复现）
 
 完整口径、样本分布与复现命令见 [160 题分层消融与 12,000 块压测报告](docs/evaluation/citeflow-ablation-benchmark-2026-12.md)（评测集：`examples/evaluation/citeflow-ablation-160-cases.json`，命中判定要求原文区间 `[start_char, end_char)` 覆盖率 ≥ 75%）。
 
