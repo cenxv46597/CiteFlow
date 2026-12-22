@@ -511,7 +511,7 @@ export default function App() {
     openAnswer();
   }
 
-  async function answer(question: string, strategy: SearchStrategy = 'vector', topK: AnswerTopK = 3) {
+  async function answer(question: string, strategy: SearchStrategy = 'vector', topK: AnswerTopK = 3, rerank: boolean = false) {
     if (!answerOpen || !selectedWorkspace || !selectedKnowledgeBase || pending.current || busy !== null
       || !isSearchStrategy(strategy) || !isAnswerTopK(topK)) return;
     const workspaceId = selectedWorkspace.id;
@@ -522,7 +522,9 @@ export default function App() {
     setError('');
     setAnswerOutcome(null);
     try {
-      const result = await answerKnowledgeBase(workspaceId, knowledgeBaseId, submittedQuestion, controller.signal, strategy, topK);
+      const result = rerank
+        ? await answerKnowledgeBase(workspaceId, knowledgeBaseId, submittedQuestion, controller.signal, strategy, topK, true)
+        : await answerKnowledgeBase(workspaceId, knowledgeBaseId, submittedQuestion, controller.signal, strategy, topK);
       if (isCurrent(id, controller)) setAnswerOutcome({ kind: 'confirmed', question: submittedQuestion,
         submittedStrategy: strategy, submittedTopK: topK, result });
     } catch (failure) {
@@ -1478,7 +1480,7 @@ export default function App() {
           workspaceName={selectedWorkspace.name} knowledgeBaseName={selectedKnowledgeBase.name}
           activity={busy === 'answer' ? 'answering' : busy === 'answer-source' ? 'reading-source'
             : busy === 'logout' ? 'logout' : 'idle'}
-          outcome={answerOutcome} error={error} onAnswer={(question, strategy, topK) => void answer(question, strategy, topK)}
+          outcome={answerOutcome} error={error} onAnswer={(question, strategy, topK, rerank) => void answer(question, strategy, topK, rerank)}
           onCancel={stopWaitingForAnswer} onBack={backToDocuments}
           onReadSource={index => void readAnswerSource(index)} onCancelSource={stopWaitingForAnswerSource}
           onCloseSource={closeAnswerSource} onExport={exportAnswer}

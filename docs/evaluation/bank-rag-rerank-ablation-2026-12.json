@@ -1,0 +1,87 @@
+{
+  "dataset": "Bank RAG Benchmark (100 PDFs, stratified sample)",
+  "total_cases": 50,
+  "paid_embeddings": 0,
+  "cache_hits": 100,
+  "rerank_calls": 50,
+  "baseline": {
+    "label": "baseline_hybrid_div2",
+    "total_cases": 50,
+    "rerank": false,
+    "candidate_k": 5,
+    "max_chunks_per_doc": 2,
+    "any_doc_hit_at_5": 0.96,
+    "doc_coverage_at_5": 0.6973,
+    "all_target_docs_recall_at_5": 0.44,
+    "mrr_at_5": 0.8367,
+    "latency_p50_ms": 1469.3,
+    "latency_p95_ms": 1672.6,
+    "latency_mean_ms": 1475.3,
+    "status_counts": {
+      "disabled": 50
+    },
+    "degraded_reasons": {},
+    "by_category": {
+      "基础事实": {
+        "count": 10,
+        "doc_coverage_at_5": 0.9
+      },
+      "多跳检索": {
+        "count": 10,
+        "doc_coverage_at_5": 0.7833
+      },
+      "版本更新": {
+        "count": 10,
+        "doc_coverage_at_5": 0.5033
+      },
+      "相似文档": {
+        "count": 10,
+        "doc_coverage_at_5": 0.5333
+      },
+      "逻辑推理与边界": {
+        "count": 10,
+        "doc_coverage_at_5": 0.7667
+      }
+    }
+  },
+  "reranked": {
+    "label": "rerank_top20_div2",
+    "total_cases": 50,
+    "rerank": true,
+    "candidate_k": 20,
+    "max_chunks_per_doc": 2,
+    "any_doc_hit_at_5": 0.98,
+    "doc_coverage_at_5": 0.7423,
+    "all_target_docs_recall_at_5": 0.5,
+    "mrr_at_5": 0.874,
+    "latency_p50_ms": 2395.4,
+    "latency_p95_ms": 2542.7,
+    "latency_mean_ms": 2389.2,
+    "status_counts": {
+      "applied": 50
+    },
+    "degraded_reasons": {},
+    "by_category": {
+      "基础事实": {
+        "count": 10,
+        "doc_coverage_at_5": 1.0
+      },
+      "多跳检索": {
+        "count": 10,
+        "doc_coverage_at_5": 0.7583
+      },
+      "版本更新": {
+        "count": 10,
+        "doc_coverage_at_5": 0.5867
+      },
+      "相似文档": {
+        "count": 10,
+        "doc_coverage_at_5": 0.5
+      },
+      "逻辑推理与边界": {
+        "count": 10,
+        "doc_coverage_at_5": 0.8667
+      }
+    }
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "dataset": "Bank RAG Benchmark (100 PDFs, n=450)",
+  "paid_embeddings": 0,
+  "cache_hits": 450,
+  "results": [
+    {
+      "strategy": "固定 Top-1",
+      "cases": 450,
+      "avg_k": 1,
+      "any_doc_hit": 0.7844,
+      "doc_coverage": 0.3557,
+      "all_docs_recall": 0.06,
+      "cov_per_chunk": 0.3557,
+      "cutoff_reasons": {}
+    },
+    {
+      "strategy": "固定 Top-2",
+      "cases": 450,
+      "avg_k": 2,
+      "any_doc_hit": 0.9289,
+      "doc_coverage": 0.5254,
+      "all_docs_recall": 0.1867,
+      "cov_per_chunk": 0.2627,
+      "cutoff_reasons": {}
+    },
+    {
+      "strategy": "固定 Top-3",
+      "cases": 450,
+      "avg_k": 3,
+      "any_doc_hit": 0.96,
+      "doc_coverage": 0.6174,
+      "all_docs_recall": 0.2867,
+      "cov_per_chunk": 0.2058,
+      "cutoff_reasons": {}
+    },
+    {
+      "strategy": "固定 Top-5",
+      "cases": 450,
+      "avg_k": 5,
+      "any_doc_hit": 0.98,
+      "doc_coverage": 0.7282,
+      "all_docs_recall": 0.4267,
+      "cov_per_chunk": 0.1456,
+      "cutoff_reasons": {}
+    },
+    {
+      "strategy": "固定 Top-8",
+      "cases": 450,
+      "avg_k": 8,
+      "any_doc_hit": 0.9844,
+      "doc_coverage": 0.8056,
+      "all_docs_recall": 0.5489,
+      "cov_per_chunk": 0.1007,
+      "cutoff_reasons": {}
+    },
+    {
+      "strategy": "固定 Top-10",
+      "cases": 450,
+      "avg_k": 10,
+      "any_doc_hit": 0.9844,
+      "doc_coverage": 0.8225,
+      "all_docs_recall": 0.58,
+      "cov_per_chunk": 0.0822,
+      "cutoff_reasons": {}
+    },
+    {
+      "strategy": "动态截断 (ratio=0.75, max=8)",
+      "cases": 450,
+      "avg_k": 6.46,
+      "any_doc_hit": 0.9733,
+      "doc_coverage": 0.7477,
+      "all_docs_recall": 0.46,
+      "cov_per_chunk": 0.1158,
+      "cutoff_reasons": {
+        "score_ratio": 207,
+        "max_k": 243
+      }
+    },
+    {
+      "strategy": "动态截断 (ratio=0.65, max=8)",
+      "cases": 450,
+      "avg_k": 6.46,
+      "any_doc_hit": 0.9733,
+      "doc_coverage": 0.7477,
+      "all_docs_recall": 0.46,
+      "cov_per_chunk": 0.1158,
+      "cutoff_reasons": {
+        "score_ratio": 207,
+        "max_k": 243
+      }
+    },
+    {
+      "strategy": "动态截断 (ratio=0.55, max=8)",
+      "cases": 450,
+      "avg_k": 6.5,
+      "any_doc_hit": 0.9733,
+      "doc_coverage": 0.7492,
+      "all_docs_recall": 0.46,
+      "cov_per_chunk": 0.1152,
+      "cutoff_reasons": {
+        "score_ratio": 186,
+        "score_gap": 19,
+        "max_k": 245
+      }
+    },
+    {
+      "strategy": "动态路由+截断 (ratio=0.65)",
+      "cases": 450,
+      "avg_k": 4.82,
+      "any_doc_hit": 0.9711,
+      "doc_coverage": 0.7058,
+      "all_docs_recall": 0.3978,
+      "cov_per_chunk": 0.1466,
+      "cutoff_reasons": {
+        "max_k": 345,
+        "score_ratio": 105
+      }
+    },
+    {
+      "strategy": "动态路由+截断 (ratio=0.55)",
+      "cases": 450,
+      "avg_k": 4.84,
+      "any_doc_hit": 0.9711,
+      "doc_coverage": 0.7073,
+      "all_docs_recall": 0.3978,
+      "cov_per_chunk": 0.1461,
+      "cutoff_reasons": {
+        "max_k": 349,
+        "score_gap": 17,
+        "score_ratio": 84
+      }
+    }
+  ]
+}

@@ -61,10 +61,18 @@ export type AnswerCitation = {
   startChar: number;
   endChar: number;
 };
+export type RerankTrace = {
+  status: "applied" | "degraded" | "skipped_empty";
+  reason: "timeout" | "invalid_output" | "service_error" | null;
+  candidateCount: number;
+  responseModel: string | null;
+  elapsedMs: number;
+};
 export type KnowledgeAnswerResult = {
   answer: string;
   abstained: boolean;
   citations: AnswerCitation[];
+  reranking?: RerankTrace | null;
 };
 export type Session = { user: User; expiresAt: number };
 
@@ -809,15 +817,41 @@ export async function searchKnowledgeBase(
   }
 }
 
+function parseRerankTrace(value: unknown): RerankTrace | null {
+  if (value === undefined || value === null) return null;
+  if (!isObject(value)) throw new AnswerUnconfirmedError();
+  const status = value.status;
+  const reason = value.reason ?? null;
+  const candidateCount = value.candidate_count;
+  const responseModel = value.response_model ?? null;
+  const elapsedMs = value.elapsed_ms;
+  if (
+    (status !== "applied" && status !== "degraded" && status !== "skipped_empty")
+    || (reason !== null && reason !== "timeout" && reason !== "invalid_output" && reason !== "service_error")
+    || !Number.isSafeInteger(candidateCount) || (candidateCount as number) < 0 || (candidateCount as number) > 20
+    || (responseModel !== null && (typeof responseModel !== "string" || !responseModel.trim()))
+    || typeof elapsedMs !== "number" || !Number.isFinite(elapsedMs) || elapsedMs < 0
+  ) {
+    throw new AnswerUnconfirmedError();
+  }
+  return {
+    status,
+    reason,
+    candidateCount: candidateCount as number,
+    responseModel: typeof responseModel === "string" ? responseModel : null,
+    elapsedMs,
+  };
+}
+
 export function parseKnowledgeAnswer(payload: unknown): KnowledgeAnswerResult {
   if (!isObject(payload) || typeof payload.answer !== "string" || !payload.answer.trim()
       || typeof payload.abstained !== "boolean" || !Array.isArray(payload.citations)
       || payload.citations.length > 20
       || (payload.abstained && payload.citations.length !== 0)
-      || (!payload.abstained && payload.citations.length === 0)
-      || (payload.reranking !== undefined && payload.reranking !== null)) {
+      || (!payload.abstained && payload.citations.length === 0)) {
     throw new AnswerUnconfirmedError();
   }
+  const reranking = parseRerankTrace(payload.reranking);
   let answerLength = 0;
   for (const _character of payload.answer) {
     answerLength += 1;
@@ -859,7 +893,9 @@ export function parseKnowledgeAnswer(payload: unknown): KnowledgeAnswerResult {
     return { chunkId, documentId, documentName: item.document_name, chunkIndex,
       quote: item.quote, startChar, endChar };
   });
-  return { answer: payload.answer, abstained: payload.abstained, citations };
+  return reranking === null
+    ? { answer: payload.answer, abstained: payload.abstained, citations }
+    : { answer: payload.answer, abstained: payload.abstained, citations, reranking };
 }
 
 export async function answerKnowledgeBase(
@@ -869,6 +905,7 @@ export async function answerKnowledgeBase(
   signal: AbortSignal,
   strategy: SearchStrategy = "vector",
   topK: AnswerTopK = 3,
+  rerank: boolean = false,
 ): Promise<KnowledgeAnswerResult> {
   const normalizedWorkspaceId = strictUuid(workspaceId);
   const normalizedKnowledgeBaseId = strictUuid(knowledgeBaseId);
@@ -893,7 +930,9 @@ export async function answerKnowledgeBase(
       webRequestOptions({
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: normalizedQuestion, top_k: topK, strategy, rerank: false }),
+        body: JSON.stringify(rerank
+          ? { question: normalizedQuestion, top_k: topK, strategy, rerank: true, candidate_k: 20 }
+          : { question: normalizedQuestion, top_k: topK, strategy, rerank: false }),
       }, controller.signal),
     );
     if (controller.signal.aborted) throw new AnswerUnconfirmedError();

@@ -156,6 +156,9 @@ class CompatibleJsonChatClient(CompatibleChatTransport[JsonChatResult]):
         }
         if temperature is not None:
             request["temperature"] = temperature
+        # DeepSeek 官网默认开启思考模式，会在 max_tokens=512 的重排请求中直接耗尽预算导致失败。
+        if urlsplit(self._base_url).hostname == "api.deepseek.com":
+            request["thinking"] = {"type": "disabled"}
         return self.complete_request(request)
 
     def stream_complete(
@@ -457,7 +460,10 @@ class CompatibleJsonChatClient(CompatibleChatTransport[JsonChatResult]):
         """重放已经构造的正文；保留用户消息字符串，不重新编码证据。"""
         try:
             required = {"model", "messages", "stream", "response_format", "max_tokens"}
-            if not isinstance(body, dict) or set(body) not in (required, required | {"temperature"}):
+            optional = {"temperature", "thinking"}
+            if not isinstance(body, dict) or not required <= set(body) <= required | optional:
+                raise ValueError
+            if "thinking" in body and body["thinking"] != {"type": "disabled"}:
                 raise ValueError
             if (
                 not isinstance(body["model"], str) or body["model"] != self.model

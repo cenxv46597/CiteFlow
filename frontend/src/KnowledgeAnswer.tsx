@@ -19,7 +19,7 @@ type Props = {
   activity: 'idle' | 'answering' | 'reading-source' | 'logout';
   outcome: AnswerOutcome | null;
   error: string;
-  onAnswer: (question: string, strategy: SearchStrategy, topK: AnswerTopK) => void;
+  onAnswer: (question: string, strategy: SearchStrategy, topK: AnswerTopK, rerank?: boolean) => void;
   onCancel: () => void;
   onBack: () => void;
   onReadSource?: (index: number) => void;
@@ -33,6 +33,7 @@ export default function KnowledgeAnswer({ workspaceName, knowledgeBaseName, acti
   const [question, setQuestion] = useState('');
   const [strategy, setStrategy] = useState<SearchStrategy>('vector');
   const [topK, setTopK] = useState<AnswerTopK>(3);
+  const [rerank, setRerank] = useState(false);
   const [validationError, setValidationError] = useState('');
   const busy = activity !== 'idle';
 
@@ -50,7 +51,8 @@ export default function KnowledgeAnswer({ workspaceName, knowledgeBaseName, acti
       return;
     }
     setValidationError('');
-    onAnswer(normalized, strategy, topK);
+    if (rerank) onAnswer(normalized, strategy, topK, true);
+    else onAnswer(normalized, strategy, topK);
   }
 
   return <section className="knowledge-answer" aria-labelledby="answer-title">
@@ -93,6 +95,11 @@ export default function KnowledgeAnswer({ workspaceName, knowledgeBaseName, acti
                 <option value={5}>最多 5 段</option>
               </select>
             </div>
+            <label className="toolbar-checkbox" htmlFor="answer-rerank">
+              <input id="answer-rerank" type="checkbox" checked={rerank} disabled={busy}
+                onChange={event => { if (!busy) setRerank(event.currentTarget.checked); }} />
+              <span>开启重排（Top-20 → 精选）</span>
+            </label>
             <div className="toolbar-actions">
               <button className="button primary" type="submit" disabled={busy}>
                 {activity === 'answering' ? '正在回答…' : '生成回答'}</button>
@@ -130,7 +137,13 @@ export default function KnowledgeAnswer({ workspaceName, knowledgeBaseName, acti
           <div className="meta-bar">
             <p className="submitted-query">本次提交的问题：<strong>{outcome.question}</strong></p>
             <p className="submitted-query">本次提交的检索方式：<strong>{outcome.submittedStrategy === 'hybrid'
-              ? '混合检索（向量＋词项）' : '向量检索'}</strong> · 未请求重排。</p>
+              ? '混合检索（向量＋词项）' : '向量检索'}</strong> · {outcome.result.reranking
+              ? outcome.result.reranking.status === 'applied'
+                ? <>已重排（{outcome.result.reranking.candidateCount} 段 → 精选 {outcome.submittedTopK} 段，{Math.round(outcome.result.reranking.elapsedMs)} ms）。</>
+                : outcome.result.reranking.status === 'degraded'
+                  ? <>重排已降级（回退原始排序）。</>
+                  : <>无候选跳过重排。</>
+              : <>未请求重排。</>}</p>
             <p className="submitted-query">本次提交的候选上限：最多 {outcome.submittedTopK} 段。</p>
           </div>
           <div className="answer-export-notes">

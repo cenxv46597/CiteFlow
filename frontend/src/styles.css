@@ -330,6 +330,14 @@ footer { text-align: center; font-size: 12px; color: #94a3b8; padding: 18px; bor
 .toolbar-field { display: flex; flex-direction: column; gap: 4px; min-width: 200px; flex: 0 1 240px; }
 .toolbar-field label { font-size: 12px; font-weight: 600; color: var(--text-muted); }
 .toolbar-field select { margin-top: 0; min-height: 38px; padding: 7px 10px; font-size: 13.5px; }
+.toolbar-checkbox {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-height: 38px; padding: 0 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-subtle); font-size: 13px; font-weight: 500; color: #334155;
+  cursor: pointer; white-space: nowrap;
+}
+.toolbar-checkbox input[type="checkbox"] { width: 16px; height: 16px; min-height: 16px; margin: 0; padding: 0; accent-color: var(--accent); flex-shrink: 0; }
 .toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-left: auto; }
 .note-strip {
   margin-top: 6px; padding: 10px 14px;
