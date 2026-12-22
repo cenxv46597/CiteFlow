@@ -84,11 +84,13 @@ def test_structure_chunking_protects_markdown_table_rows_without_mid_cell_cuts()
     assert len(chunks) >= 2
     for chunk in chunks:
         assert table_doc[chunk.start_char : chunk.end_char] == chunk.content
-        assert chunk.section_path == "费用核销手册 > 2.1 职级补贴对照表"
+        assert chunk.section_path is not None
+        assert chunk.section_path.startswith("费用核销手册 > 2.1 职级补贴对照表")
         for line in chunk.content.splitlines():
             stripped = line.strip()
             if stripped.startswith("|"):
                 assert stripped.endswith("|"), f"表格行被拦腰截断: {line!r}"
+    assert any("表头: 职级 / 一线城市住宿(元/晚) / 伙食补贴(元/天) / 审批要求" in (c.section_path or "") for c in chunks)
 
 
 def test_citation_validation_rejects_short_word_and_bare_number_spoofing() -> None:
@@ -159,4 +161,25 @@ def test_citation_validation_recovers_mid_word_chinese_pdf_line_wrap() -> None:
     assert cit.quote == pdf_chunk
     assert cit.start_char == 10
     assert cit.end_char == 10 + len(pdf_chunk)
+
+
+def test_structured_chunking_repeats_table_header_in_continuation_chunks() -> None:
+    doc = (
+        "# 差旅管理制度\n"
+        "## 住宿报销标准\n"
+        "| 城市 | 普通员工 | 总监 |\n"
+        "| --- | --- | --- |\n"
+        "| 北京 | 550 | 900 |\n"
+        "| 上海 | 550 | 900 |\n"
+        "| 广州 | 480 | 750 |\n"
+        "| 深圳 | 500 | 800 |\n"
+    )
+    chunks = split_structured_text(uuid4(), doc, chunk_size=75, overlap=10)
+    assert len(chunks) >= 3
+    shenzhen_chunk = next(c for c in chunks if "深圳" in c.content)
+    # 偏移量仍与原文 100% 精确对齐
+    assert doc[shenzhen_chunk.start_char : shenzhen_chunk.end_char] == shenzhen_chunk.content
+    # 跨块切分后，后续子块仍通过 section_path 携带完整表头列名
+    assert shenzhen_chunk.section_path is not None
+    assert "表头: 城市 / 普通员工 / 总监" in shenzhen_chunk.section_path
 

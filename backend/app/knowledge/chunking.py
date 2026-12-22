@@ -204,6 +204,34 @@ def _scan_lines(text: str, *, document_title: str | None = None) -> list[_LineSp
     return lines
 
 
+def _extract_table_header(section_text: str) -> str | None:
+    """提取 Markdown 表格表头列名，供跨块切分的后续子块绑定列含义。"""
+    raw_lines = [line.strip() for line in section_text.splitlines() if line.strip()]
+    for idx in range(len(raw_lines) - 1):
+        header = raw_lines[idx]
+        separator = raw_lines[idx + 1]
+        if (
+            _is_table_line(header)
+            and "|" in separator
+            and re.fullmatch(r"[\s|:\-]+", separator)
+            and "-" in separator
+        ):
+            cols = [col.strip() for col in header.strip().strip("|").split("|") if col.strip()]
+            if cols:
+                return " / ".join(cols)
+    return None
+
+
+def _attach_table_header(section_path: str | None, table_header: str | None) -> str | None:
+    if not table_header:
+        return section_path
+    tag = f"表头: {table_header}"
+    joined = f"{section_path} | {tag}" if section_path and section_path.strip() else tag
+    if len(joined) <= MAX_SECTION_PATH_LENGTH:
+        return joined
+    return joined[: MAX_SECTION_PATH_LENGTH - 1] + "…"
+
+
 def split_structured_text(
     document_id: UUID,
     text: str,
@@ -237,8 +265,8 @@ def split_structured_text(
             sec_has_body = False
             sec_is_table = False
             continue
-        # 表格块与普通段落分离，避免半张表被前文挤碎
-        if line.is_table != sec_is_table and (line.start - sec_start) > 0 and sec_has_body:
+        # 表格块与普通段落（含纯标题段）分离，避免表头与分隔行被拆进两个区段
+        if line.is_table != sec_is_table and (line.start - sec_start) > 0 and (sec_has_body or line.is_table):
             sections.append((sec_start, line.start, sec_path, sec_is_table))
             sec_start = line.start
             sec_path = line.section_path
@@ -266,9 +294,11 @@ def split_structured_text(
 
     chunks: list[TextChunk] = []
     for sec_start, sec_end, sec_path, is_table in merged_sections:
-        if not text[sec_start:sec_end].strip():
+        sec_text = text[sec_start:sec_end]
+        if not sec_text.strip():
             # 纯空白区段并入前一块尾部或跳过，避免生成全空白无意义块
             continue
+        table_header = _extract_table_header(sec_text) if is_table else None
         cursor = sec_start
         while cursor < sec_end:
             if sec_end - cursor <= chunk_size:
@@ -280,6 +310,11 @@ def split_structured_text(
                     end = hard_end
             segment = text[cursor:end]
             if segment.strip():
+                chunk_path = (
+                    _attach_table_header(sec_path, table_header)
+                    if cursor > sec_start and table_header
+                    else sec_path
+                )
                 chunks.append(
                     TextChunk(
                         document_id=document_id,
@@ -287,7 +322,7 @@ def split_structured_text(
                         content=segment,
                         start_char=cursor,
                         end_char=end,
-                        section_path=sec_path,
+                        section_path=chunk_path,
                     )
                 )
             if end >= sec_end:
