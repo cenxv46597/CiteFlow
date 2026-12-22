@@ -62,34 +62,41 @@ export default function KnowledgeSearch({ workspaceName, knowledgeBaseName, acti
     </div>
     {error && <p className="message error" role="alert">{error}</p>}
     {activity === 'logout' ? <p className="message" role="status">正在确认退出…</p> : <>
-      <div className="search-form-panel">
-        <p id="search-scope">检索范围为当前知识库中的全部可检索文档，不限于文档列表页或文件名、状态筛选结果。</p>
-        <form noValidate onSubmit={submit} aria-busy={activity === 'searching'}>
+      <div className="search-form-panel composer-panel">
+        <p id="search-scope" className="panel-scope">检索范围为当前知识库中的全部可检索文档，不限于文档列表页或文件名、状态筛选结果。</p>
+        <form className="composer-form" noValidate onSubmit={submit} aria-busy={activity === 'searching'}>
           <label htmlFor="search-query">检索问题</label>
           <textarea id="search-query" rows={3} value={query} disabled={busy}
+            placeholder="输入想召回测试的关键词或问题，例如：错误码 E402、报销上限…"
             aria-describedby="search-scope search-help" aria-invalid={validationError ? true : undefined}
             onChange={event => { setQuery(event.currentTarget.value); setValidationError(''); }} />
-          <label htmlFor="search-strategy">检索方式</label>
-          <select id="search-strategy" value={strategy} disabled={busy} aria-describedby="search-strategy-help"
-            onChange={event => {
-              if (!busy && isSearchStrategy(event.currentTarget.value)) setStrategy(event.currentTarget.value);
-            }}>
-            <option value="vector">向量检索</option>
-            <option value="hybrid">混合检索（向量＋词项）</option>
-          </select>
-          <p className="session-note" id="search-strategy-help">向量检索侧重语义接近；混合检索结合向量与词项匹配的名次，
-            可用于错误码、版本号等文字线索。选择方式不会发送请求，点击“检索”后才生效。
-            本页选择不影响引用问答，请在问答页单独选择。</p>
-          {strategy === 'hybrid' && <p className="session-note">当前混合检索支持最多 2000 个可检索文本块、100 万正文字符。
-            超限时拒绝，不截取部分知识库，也不自动换方式重试。</p>}
-          <p className="session-note" id="search-help">填写问题后，点击“检索”才会提交。
-            本次操作可能调用问题向量服务；不自动重试。</p>
+          <div className="composer-toolbar">
+            <div className="toolbar-field">
+              <label htmlFor="search-strategy">检索方式</label>
+              <select id="search-strategy" value={strategy} disabled={busy} aria-describedby="search-strategy-help"
+                onChange={event => {
+                  if (!busy && isSearchStrategy(event.currentTarget.value)) setStrategy(event.currentTarget.value);
+                }}>
+                <option value="vector">向量检索</option>
+                <option value="hybrid">混合检索（向量＋词项）</option>
+              </select>
+            </div>
+            <div className="toolbar-actions">
+              <button className="button primary" type="submit" disabled={busy}>
+                {activity === 'searching' ? '正在检索…' : '检索'}</button>
+              {activity === 'searching' && <button className="button secondary" type="button"
+                onClick={onCancel}>停止等待检索结果</button>}
+            </div>
+          </div>
           {validationError && <p className="message error" role="alert">{validationError}</p>}
-          <div className="processing-actions">
-            <button className="button primary" type="submit" disabled={busy}>
-              {activity === 'searching' ? '正在检索…' : '检索'}</button>
-            {activity === 'searching' && <button className="button secondary" type="button"
-              onClick={onCancel}>停止等待检索结果</button>}
+          <div className="note-strip">
+            <p className="session-note" id="search-strategy-help">向量检索侧重语义接近；混合检索结合向量与词项匹配的名次，
+              可用于错误码、版本号等文字线索。选择方式不会发送请求，点击“检索”后才生效。
+              本页选择不影响引用问答，请在问答页单独选择。</p>
+            {strategy === 'hybrid' && <p className="session-note">当前混合检索支持最多 2000 个可检索文本块、100 万正文字符。
+              超限时拒绝，不截取部分知识库，也不自动换方式重试。</p>}
+            <p className="session-note" id="search-help">填写问题后，点击“检索”才会提交。
+              本次操作可能调用问题向量服务；不自动重试。</p>
           </div>
         </form>
       </div>

@@ -60,9 +60,7 @@ CHUNK_SIZE = 600
 CHUNK_OVERLAP = 60
 DOC_CODE_RE = re.compile(r"(?<![A-Z0-9])(A(?:100|[0-9]{2}))(?![0-9])")
 
-DEFAULT_DATASET_DIR = Path(
-    r"C:\Users\likunmiao\.gemini\antigravity\brain\7e8e825f-c73a-40c8-b5ce-317f82c1635f\scratch\bank-rag-benchmark"
-)
+DEFAULT_DATASET_DIR = REPO_ROOT / ".cache" / "bank-rag-benchmark"
 REPORT_JSON = REPO_ROOT / "docs" / "evaluation" / "bank-rag-benchmark-live-2026-12.json"
 PARTIAL_JSON = REPO_ROOT / "docs" / "evaluation" / "bank-rag-benchmark-retrieval-partial.json"
 REPORT_MD = REPO_ROOT / "docs" / "evaluation" / "bank-rag-benchmark-live-2026-12.md"

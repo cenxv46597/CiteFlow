@@ -52,6 +52,13 @@ export default function DocumentList({ workspaceName, knowledgeBaseName, documen
   try { normalizeDocumentFilenameQuery(filenameDraft); }
   catch { filenameError = DOCUMENT_FILENAME_QUERY_ERROR; }
   return <section aria-labelledby="document-title">
+    {!onAnswer && !onSearch && <div className="onboarding-strip" aria-label="快速上手流程">
+      <div className="onboarding-step"><span className="step-badge">1</span><div><strong>上传资料</strong><p>支持 TXT / Markdown / PDF</p></div></div>
+      <span className="onboarding-arrow" aria-hidden="true">→</span>
+      <div className="onboarding-step"><span className="step-badge">2</span><div><strong>切块与向量化</strong><p>点开文档完成索引准备</p></div></div>
+      <span className="onboarding-arrow" aria-hidden="true">→</span>
+      <div className="onboarding-step"><span className="step-badge">3</span><div><strong>引用问答与检索</strong><p>从左侧栏进入问答核对原文</p></div></div>
+    </div>}
     <button className="button secondary back-button" disabled={activity === 'logout'}
       onClick={onBack}>返回知识库</button>
     <div className="page-heading">
@@ -79,33 +86,37 @@ export default function DocumentList({ workspaceName, knowledgeBaseName, documen
       <p id="document-find-note">按文件名包含的文字和文档状态查找当前知识库中的文档，两项条件同时生效。
         输入或选择后点击查找；这里查找文件名，不检索正文，也不调用模型。
         查找条件只影响文档列表，引用问答仍面向当前整个知识库。</p>
-      <form onSubmit={event => {
+      <form className="filter-bar" onSubmit={event => {
         event.preventDefault();
         if (!busy && !filenameError) onFind();
       }}>
-        <label htmlFor="document-filename-query">按文件名查找</label>
-        <input id="document-filename-query" value={filenameDraft} disabled={busy}
-          aria-invalid={!!filenameError}
-          aria-describedby={`document-find-note${filenameError ? ' document-filename-error' : ''}`}
-          placeholder="例如：报销"
-          onChange={event => { if (!busy) onFilenameDraftChange?.(event.target.value); }} />
-        {filenameError && <p id="document-filename-error" className="message error" role="alert">{filenameError}</p>}
-        <label htmlFor="document-status-filter">文档状态</label>
-        <select id="document-status-filter" value={statusDraft} disabled={busy}
-          aria-describedby="document-find-note" onChange={event => {
-            if (!busy && isDocumentStatusFilter(event.target.value)) onStatusDraftChange?.(event.target.value);
-          }}>
-          <option value="all">全部状态</option>
-          {(Object.keys(STATUS_TEXT) as DocumentStatus[]).map(status =>
-            <option key={status} value={status}>{STATUS_TEXT[status].label}</option>)}
-        </select>
-        <div className="processing-actions">
+        <div className="filter-field filter-grow">
+          <label htmlFor="document-filename-query">按文件名查找</label>
+          <input id="document-filename-query" value={filenameDraft} disabled={busy}
+            aria-invalid={!!filenameError}
+            aria-describedby={`document-find-note${filenameError ? ' document-filename-error' : ''}`}
+            placeholder="例如：报销、规程、V2"
+            onChange={event => { if (!busy) onFilenameDraftChange?.(event.target.value); }} />
+        </div>
+        <div className="filter-field">
+          <label htmlFor="document-status-filter">文档状态</label>
+          <select id="document-status-filter" value={statusDraft} disabled={busy}
+            aria-describedby="document-find-note" onChange={event => {
+              if (!busy && isDocumentStatusFilter(event.target.value)) onStatusDraftChange?.(event.target.value);
+            }}>
+            <option value="all">全部状态</option>
+            {(Object.keys(STATUS_TEXT) as DocumentStatus[]).map(status =>
+              <option key={status} value={status}>{STATUS_TEXT[status].label}</option>)}
+          </select>
+        </div>
+        <div className="filter-actions">
           <button className="button primary" type="submit" disabled={busy || !!filenameError}>查找</button>
           {onClearFilename && <button className="button secondary" type="button"
             disabled={busy || (!filenameDraft && !filenameQuery && statusDraft === 'all' && statusFilter === 'all')}
             onClick={() => { if (!busy) onClearFilename(); }}>清除查找</button>}
         </div>
       </form>
+      {filenameError && <p id="document-filename-error" className="message error" role="alert">{filenameError}</p>}
       <p className="page-caption submitted-query">{filenameQuery
         ? <>已应用的文件名条件：<strong>{filenameQuery}</strong></> : '已应用的文件名条件：不限文件名'}；
         已应用的文档状态：<strong>{statusFilter === 'all' ? '全部状态' : STATUS_TEXT[statusFilter].label}</strong>。
@@ -137,16 +148,20 @@ export default function DocumentList({ workspaceName, knowledgeBaseName, documen
             : '这里会展示该知识库中已有的文档。'}</p></div>
       : <><p className="page-caption">当前页 · {documents.length} 份文档 · {readyCount} 份可检索 · {statusFilter === 'all'
         ? '全部处理状态' : STATUS_TEXT[statusFilter].label}</p>
-        <ul className="workspace-list">{documents.map(document => {
+        <ul className="workspace-list document-table-list">{documents.map(document => {
           const status = STATUS_TEXT[document.status];
-          return <li className="workspace-card" key={document.id}>
+          return <li className="workspace-card document-row-card" key={document.id}>
             <span className="workspace-symbol" aria-hidden="true">D</span>
-            <div><h2>{document.originalFilename}</h2>
-              <span className={`document-status status-${document.status}`}>{status.label}</span>
+            <div className="document-row-main">
+              <div className="document-row-title">
+                <h2>{document.originalFilename}</h2>
+                <span className={`document-status status-${document.status}`}>{status.label}</span>
+              </div>
               <p className="document-description">{status.description}</p>
-              <button className="button secondary card-entry" disabled={busy}
-                aria-label={`查看${document.originalFilename}的处理详情`}
-                onClick={() => onOpenDocument(document)}>查看与切块</button></div>
+            </div>
+            <button className="button secondary card-entry" disabled={busy}
+              aria-label={`查看${document.originalFilename}的处理详情`}
+              onClick={() => onOpenDocument(document)}>查看与切块</button>
           </li>;
         })}</ul>
         {documents.length === DOCUMENT_PAGE_SIZE && <p className="session-note">{onPage

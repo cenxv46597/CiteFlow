@@ -1274,22 +1274,141 @@ export default function App() {
     }
   }
 
+  const inKnowledgeBase = Boolean(session && selectedWorkspace && selectedKnowledgeBase);
+  const activeNav: 'documents' | 'answer' | 'search' | 'conversation' | 'workflow' | 'history' =
+    workflowHistoryView ? 'history'
+      : workflowView ? 'workflow'
+        : conversationView ? 'conversation'
+          : answerOpen ? 'answer'
+            : searchOpen ? 'search'
+              : 'documents';
+  const navDisabled = busy !== null || (activeNav === 'documents' && !!error);
+  const activeSectionLabel =
+    activeNav === 'answer' ? '引用问答'
+      : activeNav === 'search' ? '检索知识库'
+        : activeNav === 'conversation' ? '会话问答'
+          : activeNav === 'workflow' ? '问答工作流'
+            : activeNav === 'history' ? '工作流记录'
+              : selectedDocument ? `文档详情 · ${selectedDocument.originalFilename}`
+                : '文档管理';
+
   return (
-    <div className="app-shell">
+    <div className={inKnowledgeBase ? 'app-shell has-sidebar' : 'app-shell'}>
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark" aria-hidden="true">CF</span>
-          <span>CiteFlow · 可溯源 Agent 执行与评测系统</span>
+          <span className="brand-copy">
+            <span className="brand-name">CiteFlow</span>
+            <span className="brand-sub">可溯源知识与 Agent 工作台</span>
+          </span>
+          {inKnowledgeBase && selectedWorkspace && selectedKnowledgeBase && (
+            <nav className="topbar-breadcrumb" aria-label="当前位置">
+              <span className="crumb-sep">/</span>
+              <span className="crumb-item">{selectedWorkspace.name}</span>
+              <span className="crumb-sep">/</span>
+              <span className="crumb-item">{selectedKnowledgeBase.name}</span>
+              <span className="crumb-sep">/</span>
+              <span className="crumb-current">{activeSectionLabel}</span>
+            </nav>
+          )}
         </div>
         {session && <div className="account">
-          <span>当前账号：{session.user.username}</span>
+          <span className="account-pill">当前账号：{session.user.username}</span>
           <button className="button secondary" disabled={busy === 'logout'} onClick={() => void exit()}>
             {busy === 'logout' ? '正在退出…' : '退出登录'}
           </button>
         </div>}
       </header>
 
-      <main className={session ? 'workspace-page' : 'login-page'}>
+      <div className={inKnowledgeBase ? 'workbench-layout' : 'single-layout'}>
+        {inKnowledgeBase && selectedWorkspace && selectedKnowledgeBase && (
+          <aside className="sidebar" aria-label="知识库工作台导航">
+            <div className="sidebar-scope">
+              <div className="sidebar-scope-label">当前知识库</div>
+              <div className="sidebar-scope-name">{selectedKnowledgeBase.name}</div>
+              <div className="sidebar-scope-space">{selectedWorkspace.name}</div>
+            </div>
+
+            <div className="sidebar-group">
+              <div className="sidebar-group-title">问答与检索</div>
+              <button
+                type="button"
+                className={`sidebar-nav-item ${activeNav === 'answer' ? 'is-active' : ''}`}
+                disabled={navDisabled && activeNav !== 'answer'}
+                aria-current={activeNav === 'answer' ? 'page' : undefined}
+                onClick={openAnswer}
+              >
+                <span className="nav-icon" aria-hidden="true">✦</span>
+                <span>引用问答</span>
+              </button>
+              <button
+                type="button"
+                className={`sidebar-nav-item ${activeNav === 'search' ? 'is-active' : ''}`}
+                disabled={navDisabled && activeNav !== 'search'}
+                aria-current={activeNav === 'search' ? 'page' : undefined}
+                onClick={openSearch}
+              >
+                <span className="nav-icon" aria-hidden="true">⌕</span>
+                <span>检索知识库</span>
+              </button>
+              <button
+                type="button"
+                className={`sidebar-nav-item ${activeNav === 'conversation' ? 'is-active' : ''}`}
+                disabled={navDisabled && activeNav !== 'conversation'}
+                aria-current={activeNav === 'conversation' ? 'page' : undefined}
+                onClick={openConversation}
+              >
+                <span className="nav-icon" aria-hidden="true">◎</span>
+                <span>会话问答</span>
+              </button>
+            </div>
+
+            <div className="sidebar-group">
+              <div className="sidebar-group-title">资料管理</div>
+              <button
+                type="button"
+                className={`sidebar-nav-item ${activeNav === 'documents' ? 'is-active' : ''}`}
+                disabled={busy === 'logout'}
+                aria-current={activeNav === 'documents' ? 'page' : undefined}
+                onClick={backToDocuments}
+              >
+                <span className="nav-icon" aria-hidden="true">▤</span>
+                <span>文档管理</span>
+              </button>
+            </div>
+
+            <div className="sidebar-group">
+              <div className="sidebar-group-title">流程与审计</div>
+              <button
+                type="button"
+                className={`sidebar-nav-item ${activeNav === 'workflow' ? 'is-active' : ''}`}
+                disabled={navDisabled && activeNav !== 'workflow'}
+                aria-current={activeNav === 'workflow' ? 'page' : undefined}
+                onClick={openWorkflow}
+              >
+                <span className="nav-icon" aria-hidden="true">⟁</span>
+                <span>问答工作流</span>
+              </button>
+              <button
+                type="button"
+                className={`sidebar-nav-item ${activeNav === 'history' ? 'is-active' : ''}`}
+                disabled={navDisabled && activeNav !== 'history'}
+                aria-current={activeNav === 'history' ? 'page' : undefined}
+                onClick={openWorkflowHistory}
+              >
+                <span className="nav-icon" aria-hidden="true">◷</span>
+                <span>工作流记录</span>
+              </button>
+            </div>
+
+            <div className="sidebar-footer-tip">
+              <strong>使用提示</strong>
+              <p>先在“文档管理”确保资料状态为“可检索”，再点“引用问答”体验带原文高亮的溯源回答。</p>
+            </div>
+          </aside>
+        )}
+
+      <main className={session ? (inKnowledgeBase ? 'workbench-main' : 'workspace-page') : 'login-page'}>
         {phase === 'restoring' ? <section className="login-card" aria-labelledby="restore-title">
           <h1 id="restore-title">正在恢复登录</h1>
           <p className="intro" role="status">正在向后端核实当前登录状态…</p>
@@ -1304,9 +1423,9 @@ export default function App() {
             </button>
           </div>
         </section> : !session ? <section className="login-card" aria-labelledby="login-title">
-          <p className="eyebrow">欢迎回来</p>
+          <p className="eyebrow">欢迎使用 CiteFlow</p>
           <h1 id="login-title">登录工作空间</h1>
-          <p className="intro">使用已有账号，查看你可以访问的企业工作空间。</p>
+          <p className="intro">使用已有账号，进入可溯源企业知识与 Agent 工作台。</p>
           {error && <p className="message error" role="alert">{error}</p>}
           <form onSubmit={submit} aria-busy={busy === 'login'}>
             <label htmlFor="username">用户名</label>
@@ -1393,11 +1512,6 @@ export default function App() {
           statusDraft={documentStatusDraft} statusFilter={documentStatusFilter} onStatusDraftChange={changeDocumentStatusDraft}
           onFilenameDraftChange={changeDocumentFilenameDraft} onFind={findDocuments}
           onClearFilename={clearDocumentConditions} onPage={readDocumentPage}
-          onSearch={openSearch}
-          onAnswer={openAnswer}
-          onConversation={openConversation}
-          onWorkflow={openWorkflow}
-          onWorkflowHistory={openWorkflowHistory}
           onOpenDocument={openDocument}
         >
           <DocumentUpload key={`${selectedWorkspace.id}/${selectedKnowledgeBase.id}`}
@@ -1411,7 +1525,7 @@ export default function App() {
           <div className="page-heading">
             <div><p className="eyebrow">工作空间：<strong>{selectedWorkspace.name}</strong></p>
               <h1 id="knowledge-base-title">知识库</h1>
-              <p className="intro">这里列出该工作空间中的知识库。</p></div>
+              <p className="intro">选择一个知识库进入文档管理与引用问答工作台。</p></div>
             <button className="button secondary" disabled={busy !== null}
               onClick={() => void openWorkspace(selectedWorkspace, knowledgeBaseOffset)}>刷新列表</button>
           </div>
@@ -1442,7 +1556,7 @@ export default function App() {
         </section> : <section aria-labelledby="workspace-title">
           <div className="page-heading">
             <div><p className="eyebrow">工作空间</p><h1 id="workspace-title">你的工作空间</h1>
-              <p className="intro">这里列出你可以访问的工作空间。</p></div>
+              <p className="intro">选择一个工作空间开始管理文档或进行可溯源问答。</p></div>
             <button className="button secondary" disabled={busy !== null}
               onClick={() => void refresh()}>刷新列表</button>
           </div>
@@ -1466,6 +1580,7 @@ export default function App() {
             onPage={offset => void refresh(offset)} />
         </section>}
       </main>
+      </div>
       <footer>CiteFlow · Grounded Agent Runtime &amp; Evaluation Harness</footer>
     </div>
   );
