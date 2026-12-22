@@ -20,25 +20,30 @@ Built with **Python 3.13 · FastAPI · PostgreSQL 17 · pgvector (HNSW + GIN) ·
 
 ## 界面预览
 
-### 1. 引用问答（左回答 + 右引文双栏对照）
-左侧固定展示回答，右侧独立展示可溯源引文卡片（精确到文档名、文本块序号与原文 `[start_char, end_char)` 字符范围），点击即可展开完整来源段落并高亮引文。
+### 1. 引用问答（左回答 + 右引文双栏对照 + 原文高亮）
+左侧固定展示回答，右侧独立展示可溯源引文卡片（精确到文档名、文本块序号与原文 `[start_char, end_char)` 字符范围），支持一键勾选 **「开启重排（Top-20 → 精选）」**，点击即可展开完整来源段落并用暖黄高亮标出引文位置。
 
-![引用问答双栏对照](docs/images/citeflow-answer-split.png)
+![引用问答双栏对照与原文高亮](docs/images/citeflow-answer-split.png)
 
-### 2. 检索知识库（纯召回调试台，不消耗生成 Token）
-左侧分组导航参考 RAGFlow / Dify / Onyx 工作台设计；支持一键切换**向量检索**与**混合检索（向量＋词项）**，快速排查“到底是没找着资料，还是模型没答好”。
+### 2. 检索知识库（纯召回调试台，含双路融合得分与通道名次）
+支持一键切换**向量检索**与**混合检索（向量＋词项）**，实时展示 RRF 融合得分、向量通道名次、词项通道名次与余弦距离，快速排查“到底是没找着资料，还是模型没答好”。
 
-![检索知识库工作台](docs/images/citeflow-search.png)
+![检索知识库真实命中结果](docs/images/citeflow-search.png)
 
-### 3. 防幻觉主动弃答
-在 100 份真实银行对公制度知识库中询问无关问题（如“差旅住宿报销上限多少”），系统核验无足够依据时**主动拒答**，而不是瞎编数字。
+### 3. 文档管理（3 步引导 + 上传 + 筛选 + 索引状态）
+直观展示「上传资料 → 切块与向量化 → 引用问答与检索」全流程；列表行清晰呈现每份 PDF / Markdown 的可检索状态徽章与切块入口。
 
-![防幻觉主动弃答](docs/images/citeflow-abstention.png)
+![文档管理工作台](docs/images/citeflow-documents.png)
 
-### 4. 会话问答（多轮状态机与条件补槽）
-支持创建业务会话、逐项补充条件、乐观锁 `version` 状态核对与受控规则计算，与单次引用问答解耦。
+### 4. 更多工作台视图
 
-![多轮会话问答](docs/images/citeflow-conversation.png)
+| 登录工作空间 | 知识库管理 |
+| :---: | :---: |
+| ![登录页](docs/images/citeflow-login.png) | ![知识库列表](docs/images/citeflow-knowledge-bases.png) |
+
+| 问答工作流（可断点恢复状态机） | 防幻觉主动弃答 |
+| :---: | :---: |
+| ![问答工作流](docs/images/citeflow-workflow.png) | ![防幻觉主动弃答](docs/images/citeflow-abstention.png) |
 
 ---
 
