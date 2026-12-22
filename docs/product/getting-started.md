@@ -13,8 +13,8 @@
 ## 1. 获取项目和依赖
 
 ```cmd
-git clone https://github.com/cenxv46597/enterprise-ai-agent-platform.git
-cd enterprise-ai-agent-platform
+git clone https://github.com/cenxv46597/CiteFlow.git
+cd CiteFlow
 python -m venv .venv
 .venv\Scripts\python.exe -m pip install --constraint backend\constraints-ci.txt -e .\backend[dev]
 cd frontend

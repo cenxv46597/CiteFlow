@@ -2,78 +2,172 @@
 
 # CiteFlow
 
-**可溯源 Agent 任务执行与评测系统 · Grounded Agent Runtime & Evaluation Harness**
+**可溯源知识库与 Agent 任务工作台 · Grounded RAG & Agent Runtime Workbench**
 
 [![Frontend CI](https://github.com/cenxv46597/CiteFlow/actions/workflows/frontend-ci.yml/badge.svg)](https://github.com/cenxv46597/CiteFlow/actions/workflows/frontend-ci.yml)
 [![Backend contracts](https://github.com/cenxv46597/CiteFlow/actions/workflows/backend-contract-ci.yml/badge.svg)](https://github.com/cenxv46597/CiteFlow/actions/workflows/backend-contract-ci.yml)
 [![PostgreSQL CI](https://github.com/cenxv46597/CiteFlow/actions/workflows/backend-postgres-ci.yml/badge.svg)](https://github.com/cenxv46597/CiteFlow/actions/workflows/backend-postgres-ci.yml)
 
-[架构设计](docs/product/architecture.md) · [真实外部基准报告](docs/evaluation/bank-rag-benchmark-live-2026-12.md) · [离线消融与压测](docs/evaluation/citeflow-ablation-benchmark-2026-12.md) · [快速开始](docs/product/getting-started.md) · [验证与回放](docs/product/verification.md)
+[界面预览](#界面预览) · [5 分钟快速启动](#5-分钟快速启动) · [核心亮点](#核心亮点) · [真实基准评测](#真实基准评测) · [架构设计](docs/product/architecture.md)
 
 </div>
 
-**CiteFlow** 是一个面向高合规制度查询与规则核算场景的**受控 Agent 运行时（Runtime）与可核验混合检索底座**。项目不依赖黑盒 Agent 编排框架，围绕**确定性状态机、存储层双路索引下推、字符偏移级引文防伪核验、SSE `TraceEvent` 可观测流以及离线 Trace 回放评测（Eval & Replay）**构建全栈闭环。
+**CiteFlow** 是一个面向企业制度与技术文档的**可溯源知识库问答工作台**，围绕**“不漏检、不编造、并发不写乱、结果可复盘”**构建全栈闭环：从文档结构化切块、PostgreSQL 双路混合检索、逐句原文核验与主动弃答，到受控多轮状态机、持久化向量缓存和离线回放评测。
 
-Built with **Python 3.13 · FastAPI · PostgreSQL 17 · pgvector (HNSW + GIN) · MCP · SSE · React 19 · TypeScript**.
-
----
-
-## 核心工程特性
-
-- **受控 Agent Runtime 与幂等状态机**：
-  - 外部 Embedding / LLM / MCP RPC **严格置于数据库事务之外**，消除慢模型调用导致的长事务锁表与连接池耗尽。
-  - 多轮会话与检查点工作流采用 **乐观锁 `version` + `request_id` SHA-256 摘要幂等回放 + `lease_expires_at` 租约超时恢复**，支持步数/上下文硬预算熔断、重复动作指纹拦截与来源绑定算术沙箱（`sourced_calculator`）。
-  - 内置白名单 `stdio` MCP 工具协议接入及 **`FallbackSearchTool` 受控降级**（仅对 `mcp_timeout` / 通道故障降级至本地索引，严禁静默掩盖 `mcp_evidence_invalid` 等越权错误）。
-- **结构感知切块（`structure-v2`）与原文偏移解耦**：
-  - 解析标题层级树注入独立 `section_path` 章节面包屑列，对多维 Markdown 表格按完整行保护，对正文按句读软边界切分。
-  - 向量化与倒排索引对 `section_path`（权重 A）与 `content`（权重 B）联合编码，同时保持 `chunks.content` 与原文 `[start_char, end_char)` 1:1 严格对齐（满足数据库级 `char_length(content) = end_char - start_char` 约束）。
-- **PostgreSQL 双路索引下推（`pg_hybrid`）与文档过期兜底**：
-  - 将稠密检索（`pgvector` **HNSW** 索引）与稀疏词项检索（PostgreSQL 原生 **GIN `tsvector`** 倒排索引 + `ts_rank_cd`）双路下推至存储层，仅拉取双路 Top-20 进行 RRF（`k=60`）融合，突破旧版内存 BM25 的 2,000 块容量上限。
-  - 支持文档有效期（`expires_at`）与新版替代指针（`superseded_by_id`），检索作用域自动隔离过期旧制度并在空命中时输出 `expired_or_superseded` 诊断。
-- **异步 SSE `TraceEvent` 流与引文防伪加固**：
-  - `/answers/stream` 与 `/agent-runs/stream` 实时推送检索、决策、工具调度、Fallback、增量 Token 与核验回执，精确统计 **TTFT（首 Token 响应时间）** 与各阶段耗时拆解。
-  - 服务端 `_validate_citations` 实施越界拦截、**孤立纯数字/双字短词伪匹配拦截**，以及 PDF 跨行换行符空白归一后的精确原文区间还原。
-- **Trace 离线回放与分层消融评测套件（Eval & Replay Harness）**：
-  - 每次流式执行可导出带 SHA-256 完整性签名的 `ReplayTraceBundle`，支持篡改检测、确定性离线重放与周期回归 Scorecard（`backend/scripts/replay_traces.py`）。
+Built with **Python 3.13 · FastAPI · PostgreSQL 17 · pgvector (HNSW + GIN) · SQLAlchemy 2.0 · SSE · React 19 · TypeScript**.
 
 ---
 
-## 真实外部基准实测（Bank RAG Benchmark · CC BY 4.0）
+## 界面预览
 
-在公开第三方基准 [`Bank RAG Benchmark`](https://github.com/sjtu-suzhou-ai-zhiwei-tech/bank-rag-benchmark)（**100 份**中文银行对公账户制度 PDF、**265 页**、**450 条**官方测试题）上的 **PostgreSQL 17 + `pgvector` HNSW/GIN + `text-embedding-v4` + `deepseek-flash`** 全链路实测与排障结果，详见 [bank-rag-benchmark-live-2026-12.md](docs/evaluation/bank-rag-benchmark-live-2026-12.md)。
+### 1. 引用问答（左回答 + 右引文双栏对照）
+左侧固定展示回答，右侧独立展示可溯源引文卡片（精确到文档名、文本块序号与原文 `[start_char, end_char)` 字符范围），点击即可展开完整来源段落并高亮引文。
 
-- **450 题检索消融**（`structure-v2` + `pg_hybrid` + `max_chunks_per_doc=2` vs 基线 `character-v1` + `pgvector` HNSW）：
-  - `Doc Coverage@5`：**`66.7%` → `74.4%`（+7.7 pp）**
-  - `All-Docs Recall@5`：**`34.9%` → `46.0%`（+11.1 pp）** · `All-Docs Recall@10`：**`55.8%` → `60.0%`（+4.2 pp）**
-  - `Any-Doc Hit@5`：**`96.2%`** · `MRR@5`：**`0.803` → `0.862`** · PG 查询 P95：**`326.4 ms`**
-- **50 题分层抽样线上 `deepseek-flash` SSE 流式问答（排障优化前后对照）**：
-  - 成功回答并通过引文核验：**`7 / 50 (14.0%)` → `43 / 50 (86.0%)`（6.1×）**
-  - 引文命中官方目标 PDF 率：**`97.7%`（42 / 43）** · `ReplayTraceBundle` 回放校验通过率：**`100.0%`（44 / 44）**
-  - 首字响应 **TTFT**：P50 **`2,264 ms` → `669 ms`** / P95 **`3,180 ms` → `742 ms`**（较同步整包阻塞 P95 `8,975 ms` 快 **12.1×**）
-- **实测抓出的 4 个真实根因修复**：`to_tsquery` 冒号二次分词导致 GIN 零命中（改为 `CAST AS tsquery`）、细粒度切块多文档挤占 Top-K（新增 `max_chunks_per_doc`）、`deepseek-flash` 流式默认思考模式耗尽 `max_tokens`（显式关闭 `thinking`）、`pypdf` 中文词内硬换行误杀合法引文（去空白+标点归一并行索引定位）。
+![引用问答双栏对照](docs/images/citeflow-answer-split.png)
+
+### 2. 检索知识库（纯召回调试台，不消耗生成 Token）
+左侧分组导航参考 RAGFlow / Dify / Onyx 工作台设计；支持一键切换**向量检索**与**混合检索（向量＋词项）**，快速排查“到底是没找着资料，还是模型没答好”。
+
+![检索知识库工作台](docs/images/citeflow-search.png)
+
+### 3. 防幻觉主动弃答
+在 100 份真实银行对公制度知识库中询问无关问题（如“差旅住宿报销上限多少”），系统核验无足够依据时**主动拒答**，而不是瞎编数字。
+
+![防幻觉主动弃答](docs/images/citeflow-abstention.png)
+
+### 4. 会话问答（多轮状态机与条件补槽）
+支持创建业务会话、逐项补充条件、乐观锁 `version` 状态核对与受控规则计算，与单次引用问答解耦。
+
+![多轮会话问答](docs/images/citeflow-conversation.png)
 
 ---
 
-## 离线消融评测与规模压测基线（可复现）
+## 5 分钟快速启动
 
-完整口径、样本分布与复现命令见 [160 题分层消融与 12,000 块压测报告](docs/evaluation/citeflow-ablation-benchmark-2026-12.md)（评测集：`examples/evaluation/citeflow-ablation-160-cases.json`，命中判定要求原文区间 `[start_char, end_char)` 覆盖率 ≥ 75%）。
+> **环境要求**：`Python 3.13` · `Node.js 24`（或 20+）· `Docker`（用于启动 PostgreSQL 17 + `pgvector`）· 可选：任意 OpenAI 兼容的 Embedding / Chat API Key（仅浏览/解析/跑契约测试时不需要）。
 
-### 1. 切块策略 × 检索架构消融对照（分母 `N = 160`：134 条有据样本 + 26 条拒答/过期制度样本）
+### 第 1 步：克隆仓库并安装依赖
 
-| 实验组 | 切块策略 | 检索与排序架构 | Recall@3 | Recall@5 | MRR@5 | 表格矩阵 R@5 (n=36) | 跨层省略 R@5 (n=36) | 精确编号 R@5 (n=36) | 强干扰项 R@5 (n=26) | 过期制度泄漏 |
-| :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **A (Baseline)** | `character-v1` | Dense Vector Only | 19.4% | **23.1%** | 0.143 | 8.3% | 30.6% | 0.0% | 65.4% | 0/26 |
-| **B** | `character-v1` | Hybrid (Vector + BM25 RRF) | 38.8% | **41.8%** | 0.290 | 8.3% | 44.4% | 41.7% | 84.6% | 0/26 |
-| **C** | `structure-v2` | PG-Hybrid (Breadcrumb + HNSW/GIN RRF) | 87.3% | **93.3%** | 0.720 | 75.0% | 100.0% | 100.0% | 100.0% | 0/26 |
-| **D (Full)** | `structure-v2` | PG-Hybrid + Cross-Feature Rerank | 86.6% | **100.0%** | 0.766 | 100.0% | 100.0% | 100.0% | 100.0% | 0/26 |
+**Windows (PowerShell)：**
+```powershell
+git clone https://github.com/cenxv46597/CiteFlow.git
+cd CiteFlow
 
-### 2. 词项通道规模化延迟压测（全表内存分词扫描 vs 倒排索引下推）
+# 后端依赖
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --constraint backend\constraints-ci.txt -e .\backend[dev]
 
-| 知识库规模 (Chunks) | 旧版内存 `hybrid` 限制 | 全表内存扫描 P50 / P95 | 倒排索引下推 P50 / P95 | P95 加速比 |
-| :---: | :---: | :---: | :---: | :---: |
-| **2,000** | 临界上限 | 179.35 / 187.50 ms | **3.40 / 4.23 ms** | **44.3x** |
-| **5,000** | 触发 422 拒绝 | 453.32 / 488.98 ms | **9.31 / 16.26 ms** | **30.1x** |
-| **12,000** | 触发 422 拒绝 | 1113.52 / 1194.53 ms | **24.08 / 39.40 ms** | **30.3x** |
+# 前端依赖
+Set-Location frontend
+npm ci --no-audit --no-fund
+Set-Location ..
+```
+
+**macOS / Linux (Bash)：**
+```bash
+git clone https://github.com/cenxv46597/CiteFlow.git
+cd CiteFlow
+
+python3 -m venv .venv
+.venv/bin/python -m pip install --constraint backend/constraints-ci.txt -e './backend[dev]'
+
+(cd frontend && npm ci --no-audit --no-fund)
+```
+
+### 第 2 步：配置环境变量 `.env`
+
+复制模板文件：
+```powershell
+# Windows PowerShell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+
+# macOS / Linux
+# cp -n .env.example .env
+```
+
+用编辑器打开 `.env`，按模板说明填写以下必填项（**请勿将 `.env` 提交到 Git**）：
+- `EAAP_POSTGRES_PASSWORD`：自定义数据库口令（需与 `EAAP_DATABASE_URL` 中的口令保持一致）；
+- `EAAP_DATABASE_URL`：PostgreSQL 连接串（指向 `127.0.0.1:5432/eaap`）；
+- `EAAP_JWT_SECRET`：至少 32 字符的随机字符串；
+- 如需体验**向量化 / 检索 / 问答**，再填入对应的 `EMBEDDING_*` 与 `GENERATION_*`（支持 DashScope、DeepSeek 等 OpenAI 兼容 HTTPS 接口）。
+
+### 第 3 步：启动数据库、执行迁移并注册本地账号
+
+仅在**全新环境**执行一次初始化：
+
+```powershell
+# 1. 启动 PostgreSQL 17 + pgvector 容器
+docker compose -f compose.yaml up -d --wait db
+
+# 2. 执行全部数据库迁移（含 HNSW + GIN 索引）
+.\.venv\Scripts\python.exe -m alembic -c backend\alembic.ini upgrade head
+
+# 3. 交互式注册本地登录账号（终端隐藏输入密码）
+.\.venv\Scripts\python.exe -m app.auth.register_local --username demo_user
+```
+
+### 第 4 步：启动后端与前端
+
+打开 **两个终端窗口**：
+
+**窗口 1（后端 FastAPI）：**
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --no-access-log
+```
+
+**窗口 2（前端 Vite）：**
+```powershell
+Set-Location frontend
+npm run dev
+```
+
+启动完成后访问：
+- **工作台首页**：`http://127.0.0.1:5173`
+- **API 文档**：`http://127.0.0.1:8000/docs`
+- **健康检查**：`http://127.0.0.1:8000/health`（进程） / `http://127.0.0.1:8000/ready`（数据库）
+
+### 第 5 步：跑通第一条完整流程
+
+1. 使用第 3 步注册的账号登录 `http://127.0.0.1:5173`；
+2. 创建 **工作空间** → 创建 **知识库**；
+3. 在 **文档管理** 中上传示例文档 [demo-policy.md](docs/delivery/demo-policy.md)（或你自己的 `.txt` / `.md` / `.pdf`）；
+4. 点开文档依次执行 **切块 → 向量化**，状态变为 **可检索**；
+5. 从左侧栏进入 **检索知识库** 对比纯向量 vs 混合检索，再进入 **引用问答** 提问（复杂多文档题可勾选「开启重排（Top-20 → 精选）」），体验双栏回答与原文高亮。
+
+### 常见问题排查（FAQ）
+
+| 现象 | 原因与解决方法 |
+| :--- | :--- |
+| `docker compose up -d` 提示 `unknown shorthand flag: 'd'` | 本机 Docker CLI 版本较旧，先确认 Docker Desktop 已启动，或用 `docker start <容器名>` 启动已创建的数据库容器。 |
+| `/ready` 返回 500 或连接失败 | 检查 `.env` 中 `EAAP_POSTGRES_PASSWORD` 与 `EAAP_DATABASE_URL` 口令是否一致，以及 `5432` 端口是否被本机其他 PostgreSQL 占用。 |
+| 重复运行评测脚本怕浪费 Embedding 费用 | 项目内置 SQLite WAL 持久化向量缓存（默认 `.cache/embeddings.sqlite3`，已在 `.gitignore` 中），中断重跑自动命中缓存，零重复付费。 |
+| 使用 `api.deepseek.com` 时生成被截断或重排降级 | DeepSeek 默认开启思考模式会占满 `max_tokens`；本项目已在流式与非流式通道中对官方域名显式关闭 `thinking`。 |
+
+---
+
+## 核心亮点
+
+- **结构化切块与表格表头保持（`structure-v2`）**：识别章节标题树写入独立 `section_path`（面包屑）；遇到 Markdown 表格强制与标题分离成段、仅在整行换行处切分，大表跨块切分时自动将表头列名注入后续子块上下文，同时保持数据库正文切片 `[start_char, end_char)` 与原文 1:1 严格对齐。
+- **PostgreSQL 双路混合检索（`pg_hybrid`）**：将 `pgvector` HNSW 向量索引与原生 GIN `tsvector` 倒排索引双路下推至存储层，使用 RRF（`k=60`）融合排序，并支持单文档多样性上限（`max_chunks_per_doc=2`）与文档有效期/替代版本隔离；另提供可选两阶段重排（`Top-20 → Rerank → Top-5`，故障时自动降级回原始排序）。
+- **防幻觉引文核验与主动弃答**：服务端要求输出严格 JSON，并对每条引文做位置映射校验（兼容中文 PDF 词内硬换行与全半角标点差异，但改字/改数、孤立短词和纯数字伪造均严格拦截）；无足够依据时主动弃答。
+- **受控 Agent 状态机与并发保护**：不依赖黑盒框架自研确定性任务流（`检索 → 检查点 → 生成 → 完成`），将大模型 / Embedding / MCP 调用严格置于数据库事务之外避免锁表；通过乐观锁 `version`、请求幂等回放与检查点恢复保障并发一致，并提供白名单 `stdio` MCP 工具受控降级。
+- **流式观测与零重复付费缓存**：`/answers/stream` 与 `/agent-runs/stream` 通过 SSE 实时推送轨迹事件与 **TTFT** 耗时拆解；支持导出 SHA-256 签名 `ReplayTraceBundle` 离线回放验证，并内置 SQLite WAL 持久化向量缓存避免中断重复计费。
+
+---
+
+## 真实基准评测
+
+全部评测基于 **上海交大苏州人工智能研究院开源 [`Bank RAG Benchmark`](https://github.com/sjtu-suzhou-ai-zhiwei-tech/bank-rag-benchmark)**（CC BY 4.0，**100 份**真实中文银行对公制度 PDF、**265 页**、**450 道**官方测试题），运行栈为 **PostgreSQL 17 + `pgvector` HNSW/GIN + `text-embedding-v4` + `deepseek-flash`**：
+
+| 评测维度 | 核心结果 | 详细报告 |
+| :--- | :--- | :--- |
+| **450 题检索消融**（`structure-v2` + `pg_hybrid` + 单文档限 2 段 vs 基线粗切纯向量） | `Doc Coverage@5`：**`66.7% → 74.4%`** · `All-Docs R@5`：**`34.9% → 46.0%`** · PG P95：**`326.4 ms`** | [检索与问答排障报告](docs/evaluation/bank-rag-benchmark-live-2026-12.md) |
+| **50 题线上 SSE 流式问答排障**（关闭默认思考模式 + 修复 PDF 词内硬换行误杀） | 有效核验回答率：**`7/50 (14.0%) → 43/50 (86.0%)`** · 首字 **TTFT P95**：**`3,180 ms → 742 ms`** · 误杀率 **`68% → 4%`** | [检索与问答排障报告](docs/evaluation/bank-rag-benchmark-live-2026-12.md) |
+| **50 题对照官方参考答案三档核对**（严口径独立 LLM-as-a-Judge） | **完全正确 `33/50 (66.0%，占已作答 71.7%)`** · 部分正确 `9/50 (18.0%)` · 错误仅 **`4/50 (8.0%)`** | [端到端正确率报告](docs/evaluation/bank-rag-answer-correctness-2026-12.md) |
+| **50 题两阶段重排消融**（`Top-20 → deepseek-flash Rerank → Top-5`） | `Doc Coverage@5`：**`69.7% → 74.2% (+4.5 pp)`** · `All-Docs R@5`：**`44.0% → 50.0% (+6.0 pp)`** · 延迟约 `+0.9s` | [重排消融报告](docs/evaluation/bank-rag-rerank-ablation-2026-12.md) |
+| **450 题固定 K 曲线 vs 动态截断**（零费用复用缓存） | 确认 **`K=5` 为性价比拐点**（`Any-Doc 98.0%` / `Coverage 72.8%`），`K=8→10` 每段仅增 `+0.8 pp` | [动态截断与 K 曲线报告](docs/evaluation/bank-rag-adaptive-k-450-2026-12.md) |
+
+> 另有仓库内置 **160 题分层消融与 12,000 块规模压测**（[报告](docs/evaluation/citeflow-ablation-benchmark-2026-12.md)），可零外部 API 费用一键复现。
 
 ---
 
@@ -83,36 +177,42 @@ Built with **Python 3.13 · FastAPI · PostgreSQL 17 · pgvector (HNSW + GIN) ·
 backend/app/
   agents/             有界 Agent 循环、工具注册表、算术沙箱与 MCP 受控 Fallback
   api/                HTTP 与 SSE (/answers/stream, /agent-runs/stream) 路由契约
-  auth/               Cookie/JWT 身份与 Workspace 成员权限边界
-  conversations/      乐观锁多轮状态机、结构化待补条件与 request_id 幂等回放
-  db/ & alembic/      SQLAlchemy 2.0 强约束模型、HNSW + GIN 索引迁移 (0001..0011)
-  evaluation/         字符区间检索评测、答案 Rubric 核验与 Trace 确定性 Replay
-  knowledge/          入库、structure-v2 切块、pg_hybrid 双路检索与引文防伪核验
-  mcp_tools/          白名单本地 stdio MCP 客户端与服务端证据二次回验
-  observability/      HTTP Trace 中间件、SSE TraceEvent 流编排与 TTFT 耗时拆解
-  workflows/          租约检查点问答工作流与有限错误恢复
-frontend/src/         React 19 + TypeScript 控制台与 SSE TraceEvent 流式解析器
-examples/             企业制度/排障评测语料与 160 题分层基准集
-docs/                 架构设计、ADR 决策记录 (0001..0033) 与评测报告
+  auth/               Cookie/JWT 身份认证与 Workspace 权限隔离
+  conversations/      乐观锁多轮状态机、结构化待补条件与幂等回放
+  db/ & alembic/      SQLAlchemy 2.0 模型与 HNSW + GIN 索引迁移
+  evaluation/         字符区间检索评测、答案核验与 Trace 离线回放
+  knowledge/          文档入库、structure-v2 切块、pg_hybrid、动态截断与引文核验
+  mcp_tools/          白名单本地 stdio MCP 客户端与服务端证据校验
+  observability/      HTTP Trace 中间件、SSE 流编排与 TTFT 耗时拆解
+  providers/          兼容 OpenAI 的向量/生成/重排适配器与 SQLite WAL 持久缓存
+  workflows/          租约检查点问答工作流与有限恢复
+frontend/src/         React 19 + TypeScript 工作台与 SSE 流解析器
+docs/
+  images/             README 界面截图
+  evaluation/         所有真实基准评测与消融报告（含 JSON 明细）
+  product/            架构设计、快速开始与验证说明
+  adr/                架构决策记录 (0001..0033)
 ```
 
 ---
 
-## 快速验证与复现
+## 自动化测试与复现
 
-```cmd
-:: 1. 运行后端 274 项隔离 HTTP/安全契约测试（零外部网络与数据库依赖）
-.venv\Scripts\python.exe -I backend\scripts\run_contract_tests.py
+无需配置外部模型或数据库，即可运行全部核心测试：
 
-:: 2. 运行 CiteFlow 新增核心模块单元测试（结构切块、引文防伪、PG 倒排编码、SSE 流、Fallback、Trace Replay）
-.venv\Scripts\python.exe -m pytest backend/tests/test_chunking.py backend/tests/test_structure_chunking_and_grounding.py backend/tests/test_hybrid.py backend/tests/test_pg_hybrid_and_lifecycle.py backend/tests/test_sse_trace_and_fallback.py backend/tests/test_trace_replay.py -q
+```powershell
+# 1. 后端 274 项隔离 HTTP / 安全契约测试
+.\.venv\Scripts\python.exe -I backend\scripts\run_contract_tests.py
 
-:: 3. 一键复现 160 题分层消融评测与 12,000 块规模压测报告
-.venv\Scripts\python.exe backend\scripts\run_citeflow_benchmark.py
+# 2. 核心算法单元测试（结构切块与跨块表头、引文防伪、混合检索、动态截断、SSE、回放、持久缓存）
+.\.venv\Scripts\python.exe -m pytest backend/tests/test_chunking.py backend/tests/test_structure_chunking_and_grounding.py backend/tests/test_hybrid.py backend/tests/test_pg_hybrid_and_lifecycle.py backend/tests/test_adaptive_selection.py backend/tests/test_sse_trace_and_fallback.py backend/tests/test_trace_replay.py backend/tests/test_embedding_cache.py -q
 
-:: 4. 运行前端全套单测（39 文件 1387 项）与 TypeScript 生产构建检查
-cd frontend
-..\.venv\Scripts\python.exe -I scripts\check.py all
+# 3. 零费用复现 160 题分层消融与 12,000 块规模压测
+.\.venv\Scripts\python.exe backend\scripts\run_citeflow_benchmark.py
+
+# 4. 前端全套单测（39 文件 1,387 项）与 TypeScript 生产构建检查
+Set-Location frontend
+.\.venv\Scripts\python.exe -I scripts\check.py all
 ```
 
-本地完整环境准备、PostgreSQL (`pgvector`) 启动与配置详见 [本地快速开始](docs/product/getting-started.md)。
+更多说明请参阅：[本地快速开始](docs/product/getting-started.md) · [架构设计](docs/product/architecture.md) · [验证与回放](docs/product/verification.md)。
