@@ -185,6 +185,10 @@ class CompatibleJsonChatClient(CompatibleChatTransport[JsonChatResult]):
         }
         if temperature is not None:
             request["temperature"] = temperature
+        # DeepSeek 官网默认开启思考模式，会大量消耗 max_tokens 预算并拖慢 TTFT；
+        # 仅对官方域名显式关闭思考模式，不向其他兼容服务发送专属扩展。
+        if urlsplit(self._base_url).hostname == "api.deepseek.com":
+            request["thinking"] = {"type": "disabled"}
 
         started = monotonic()
         deadline = started + self._total_timeout_seconds
@@ -285,8 +289,12 @@ class CompatibleJsonChatClient(CompatibleChatTransport[JsonChatResult]):
                                 on_delta(piece)
 
                     if finish_reason not in ("stop", None):
-                        raise JsonChatError("模型服务未正常完成流式生成。")
+                        raise JsonChatError(f"模型服务未正常完成生成（finish_reason={finish_reason}）。")
                     assembled = "".join(fragments).strip()
+                    if assembled.startswith("```"):
+                        lines = assembled.splitlines()
+                        if len(lines) >= 2 and lines[-1].strip() == "```":
+                            assembled = "\n".join(lines[1:-1]).strip()
                     if not assembled:
                         raise JsonChatError("模型流式输出为空。")
                     parsed_json = json.loads(assembled)
@@ -326,6 +334,10 @@ class CompatibleJsonChatClient(CompatibleChatTransport[JsonChatResult]):
         }
         if temperature is not None:
             request["temperature"] = temperature
+        # DeepSeek 官网默认开启思考模式，会大量消耗 max_tokens 预算并拖慢 TTFT；
+        # 仅对官方域名显式关闭思考模式，不向其他兼容服务发送专属扩展。
+        if urlsplit(self._base_url).hostname == "api.deepseek.com":
+            request["thinking"] = {"type": "disabled"}
 
         started = monotonic()
         deadline = started + self._total_timeout_seconds
@@ -422,8 +434,12 @@ class CompatibleJsonChatClient(CompatibleChatTransport[JsonChatResult]):
                             yield ("delta", piece)
 
                     if finish_reason not in ("stop", None):
-                        raise JsonChatError("模型服务未正常完成流式生成。")
+                        raise JsonChatError(f"模型服务未正常完成生成（finish_reason={finish_reason}）。")
                     assembled = "".join(fragments).strip()
+                    if assembled.startswith("```"):
+                        lines = assembled.splitlines()
+                        if len(lines) >= 2 and lines[-1].strip() == "```":
+                            assembled = "\n".join(lines[1:-1]).strip()
                     if not assembled:
                         raise JsonChatError("模型流式输出为空。")
                     parsed_json = json.loads(assembled)

@@ -109,6 +109,7 @@ def stream_answer_events(
     max_context_characters: int = DEFAULT_CONTEXT_CHARACTERS,
     rerank: bool = False,
     candidate_k: int = 20,
+    max_chunks_per_doc: int | None = None,
     include_replay_bundle: bool = True,
 ) -> Iterator[str]:
     """按检索 -> 流式生成 -> 确定性引文核验 -> 完成摘要顺序逐帧产出 SSE TraceEvent。"""
@@ -136,6 +137,7 @@ def stream_answer_events(
             rerank=rerank,
             candidate_k=candidate_k,
             rerank_provider=rerank_provider,
+            max_chunks_per_doc=max_chunks_per_doc,
         )
     except (EmbeddingTimeoutError, RerankConfigurationError, RerankInputError, EmbeddingError) as exc:
         code = (
@@ -238,8 +240,8 @@ def stream_answer_events(
     except GenerationTimeoutError:
         yield collector.emit("run_failed", stage="generation", error_code="generation_timeout").to_sse()
         return
-    except GenerationError:
-        yield collector.emit("run_failed", stage="generation", error_code="generation_failed").to_sse()
+    except GenerationError as exc:
+        yield collector.emit("run_failed", stage="generation", error_code="generation_failed", detail=str(exc)).to_sse()
         return
 
     generation_ms = round((monotonic() - gen_started) * 1000, 2)
@@ -251,17 +253,19 @@ def stream_answer_events(
         verified_citations = (
             [] if validated_draft.abstained else _validate_citations(validated_draft, selected)
         )
-    except (ValidationError, GenerationError, TypeError, ValueError):
+    except (ValidationError, GenerationError, TypeError, ValueError) as exc:
         verification_ms = round((monotonic() - verify_started) * 1000, 2)
         yield collector.emit(
             "citation_rejected",
             reason="grounding_validation_failed",
+            detail=str(exc),
             verification_ms=verification_ms,
         ).to_sse()
         yield collector.emit(
             "run_failed",
             stage="verification",
             error_code="citation_grounding_failed",
+            detail=str(exc),
         ).to_sse()
         return
 
