@@ -1,0 +1,917 @@
+{
+  "dataset": "Bank RAG Benchmark (100 PDFs, stratified sample)",
+  "total_cases": 50,
+  "paid_embeddings": 0,
+  "cache_hits": 50,
+  "outcome_counts": {
+    "answered": 46,
+    "failed": 3,
+    "abstained": 1
+  },
+  "verdict_counts": {
+    "incorrect": 4,
+    "correct": 33,
+    "partial": 9
+  },
+  "by_category": {
+    "基础事实": {
+      "incorrect": 1,
+      "correct": 6,
+      "partial": 3
+    },
+    "多跳检索": {
+      "failed": 1,
+      "correct": 7,
+      "incorrect": 2
+    },
+    "版本更新": {
+      "incorrect": 1,
+      "correct": 5,
+      "partial": 4
+    },
+    "相似文档": {
+      "correct": 6,
+      "partial": 2,
+      "abstained": 1,
+      "failed": 1
+    },
+    "逻辑推理与边界": {
+      "correct": 9,
+      "failed": 1
+    }
+  },
+  "cited_any_target_count": 40,
+  "cited_all_targets_count": 17,
+  "records": [
+    {
+      "case_id": "BF-001",
+      "category": "基础事实",
+      "target_codes": [
+        "A01"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A01"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "incorrect",
+      "judge_reason": "未回答所需材料与付款额度控制，仅称资料未列明，核心问题答非所问",
+      "answer_preview": "现有资料只说明了工程款专用账户通用规程的适用范围：全国分支机构办理工程款专用账户的通用场景，属地分行已发布明确补充规程时按属地规程优先执行；适用客户为依法登记且承接境内工程项目的企业客户。因此，在未发布属地补充规程的城市，可判断适用该通用规程。但资料未列明开立该账户“最基本要交什么”（所需材料），也未给出付款额度的控制规则或标准，无法据此回答这两项。"
+    },
+    {
+      "case_id": "BF-006",
+      "category": "基础事实",
+      "target_codes": [
+        "A02"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A24",
+        "A22"
+      ],
+      "cited_any_target": false,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "五项材料与参考答案一致，仅资质证书未强调“有效期内”，属表述差异，核心结论正确。",
+      "answer_preview": "成都工程款专用账户（适用A02场景）的五项必备材料为：营业执照正本或电子营业执照、法定代表人及经办人身份证明、建设工程施工合同、项目立项或核准文件、建筑业企业资质证书。项目资金监管协议或监管要求书仅在存在正式资金监管要求时才作为附加材料，不属于五项必备材料。"
+    },
+    {
+      "case_id": "BF-011",
+      "category": "基础事实",
+      "target_codes": [
+        "A04"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A04"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "结论一致：截图不能替代，须提交可校验的施工许可电子凭证，校验未通过应中止开户。",
+      "answer_preview": "不能。苏州工程款专户场景适用该属地规程；其中明确要求提交“施工许可电子凭证”，并规定“施工许可电子凭证校验未通过时应中止开户，不得以申请截图替代”。因此手机截图不能作为材料，需提交施工许可电子凭证。"
+    },
+    {
+      "case_id": "BF-016",
+      "category": "基础事实",
+      "target_codes": [
+        "A08"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A08"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "除主体身份材料外，施工合同、实名制人员名册、工资代发协议三项必备材料均已列明，与参考答案一致。",
+      "answer_preview": "办理成都项目农民工工资专用账户（专款用于实名制工资代发）时，必须提交以下材料：1. 营业执照正本或电子营业执照；2. 法定代表人及经办人身份证明；3. 施工合同；4. 项目用工实名制人员名册；5. 工资代发协议。资料应提交原件、可核验电子证照或加盖申请人公章的有效副本；材料缺失时不得以承诺函替代制度明确列示的必备材料。此外，受理前需完成客户身份识别、受益所有"
+    },
+    {
+      "case_id": "BF-021",
+      "category": "基础事实",
+      "target_codes": [
+        "A09"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A16",
+        "A26"
+      ],
+      "cited_any_target": false,
+      "cited_all_targets": false,
+      "verdict": "partial",
+      "judge_reason": "单笔500万、日累计2000万正确，但付款等待期答为T+0，与官方T+3个工作日不符。",
+      "answer_preview": "在没有地方专项口径时，按资料中的基本口径，企业基本户的单笔支付限额为500万元，日累计支付限额为2000万元，付款启用时点为账户启用当日（T+0）。需要注意，资料5同时提示“上海普通基本户先读取A10，再检查A23对单笔、日累计和启用时间的调整”，资料3列出的2025-04-15起执行口径为单笔600万元、日累计2500万元、付款启用T+2个工作日。由于本次"
+    },
+    {
+      "case_id": "BF-026",
+      "category": "基础事实",
+      "target_codes": [
+        "A11"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A11",
+        "A26",
+        "A16"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "partial",
+      "judge_reason": "模型未直接给出800万/2500万、T+1的结论，仅称资料未标明对应账户类型，遗漏核心答案。",
+      "answer_preview": "资料中未提供上海自贸区企业“基本户”的单笔及日累计支付限额与付款等待天数。资料仅说明相关规程适用于“注册地址位于中国（上海）自由贸易试验区范围内的企业法人”，并给出了通用计算原则（单笔与日累计同时生效，拆分交易或切换柜面、网银不重置日累计，付款启用时点按T+N工作日计算）；另有两组限额参数（500万元/2000万元、T+0；800万元/2500万元、T+1）"
+    },
+    {
+      "case_id": "BF-031",
+      "category": "基础事实",
+      "target_codes": [
+        "A14"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A14",
+        "A16",
+        "A15"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "答出基本存款账户编号及借款合同或其他结算需要证明，与标准答案一致",
+      "answer_preview": "资料显示，除营业执照、法定代表人及经办人身份证明等材料外，还要求提供“借款合同或其他结算需要证明”，即需证明结算需要；一般账户还应提供基本存款账户编号。资料未注明所涉账户类型为“一般户”，且对不同账户类型的材料要求存在版本或编号差异，因此只能确认上述材料要求。"
+    },
+    {
+      "case_id": "BF-036",
+      "category": "基础事实",
+      "target_codes": [
+        "A16"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A16"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "结论与官方一致：不能沿用，须转按普通一般户复核，专项有效性以资格有效为条件。",
+      "answer_preview": "不能。资料明确，高新技术企业证书到期未续期的，应转按普通一般存款账户规则复核；本规程适用于持有有效高新技术企业证书的企业办理一般存款账户，且账户在企业存续、高新技术企业资格有效期间持续有效。客户情况或制度状态变化时，应重新执行规则定位，不得机械沿用开户时结论，也不得沿用失效资料。"
+    },
+    {
+      "case_id": "BF-041",
+      "category": "基础事实",
+      "target_codes": [
+        "A18"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A07",
+        "A16"
+      ],
+      "cited_any_target": false,
+      "cited_all_targets": false,
+      "verdict": "partial",
+      "judge_reason": "T+0付款及200万/800万额度正确，但未说明达阈值应拦截或升级审批，且对额度存疑未定论",
+      "answer_preview": "关于“普通项目临时户启用当天能否付款”：可以。资料明确付款启用时点为账户启用当日（T+0），且柜面与企业网银均可提交付款指令。\n\n关于额度，资料中存在无法消除的矛盾：来源1、2、3均写明本账户单笔支付限额为200万元、日累计支付限额为800万元；来源4则写单单笔支付限额为500万元、日累计支付限额为2000万元。因此额度部分无法给出唯一结论。\n\n另需说明，资"
+    },
+    {
+      "case_id": "BF-046",
+      "category": "基础事实",
+      "target_codes": [
+        "A20"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A20"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "准确答出承兑授信审批通知书和银行承兑汇票业务协议两份文件，核心结论一致。",
+      "answer_preview": "除公司证照外，办理银行承兑汇票保证金专用账户还需提交两份业务文件：承兑授信审批通知书、银行承兑汇票业务协议。资料2列明的必备材料还包括营业执照正本或电子营业执照，以及法定代表人及经办人身份证明。"
+    },
+    {
+      "case_id": "MH-001",
+      "category": "多跳检索",
+      "target_codes": [
+        "A02",
+        "A22",
+        "A24",
+        "A27"
+      ],
+      "outcome": "failed",
+      "error_type": "GenerationError"
+    },
+    {
+      "case_id": "MH-011",
+      "category": "多跳检索",
+      "target_codes": [
+        "A04",
+        "A26"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A26",
+        "A04"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "四笔跨渠道合计1000万达日累计阈值，渠道切换不重置，后续应拦截或升级，与参考答案一致。",
+      "answer_preview": "按资料中与苏州工程款专户对应的规则，单笔支付限额为300万元、日累计支付限额为1000万元，单笔和日累计同时生效，达到任一阈值即应触发系统拦截或升级审批；拆分交易、在柜面与企业网银之间切换渠道都不会重置同一账户的日累计金额。你这四笔为柜面300万+网银300万+柜面300万+网银100万，跨渠道合计正好达到1000万元的日累计限额，因此后面不能直接继续付款，"
+    },
+    {
+      "case_id": "MH-021",
+      "category": "多跳检索",
+      "target_codes": [
+        "A10",
+        "A23",
+        "A26",
+        "A29"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A26",
+        "A09",
+        "A23"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "incorrect",
+      "judge_reason": "参考答案为T+2、最早周三、单笔600万；模型答T+3、周四、500万，核心结论错误。",
+      "answer_preview": "按资料中同一组“支付启用与限额参数”的规则：付款启用时点为账户启用后T+3个工作日，T指账户启用日，按工作日计算且不含法定节假日；若中间遇法定节假日则跳过并顺延，具体日期还需以当年法定节假日安排为准。因此，账户在周一完成启用且中间没有法定节假日时，周二、周三、周四分别为第1、2、3个工作日，最早可在周四付款。该组参数规定的单笔支付限额为500万元（日累计限额"
+    },
+    {
+      "case_id": "MH-031",
+      "category": "多跳检索",
+      "target_codes": [
+        "A32",
+        "A27",
+        "A30"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A32"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "结论为不能开立，并指出工程合同不能替代授信审批通知、贷款合同和受托支付清单，需补齐材料，与参考答案一致。",
+      "answer_preview": "不能直接开立贷款受托支付监管账户。该账户适用于已经取得本行贷款审批、且贷款合同明确采用受托支付方式的企业，核心依据是授信审批、贷款合同和受托支付清单；申请材料中明确要求授信审批通知书、贷款合同、受托支付清单，以及与支付用途对应的合同、发票或其他证明。客户目前只提供工程合同，缺少授信审批通知、贷款合同和受托支付清单，仅凭工程合同不足以确认贷款审批基础及受托支付"
+    },
+    {
+      "case_id": "MH-041",
+      "category": "多跳检索",
+      "target_codes": [
+        "A02",
+        "A22",
+        "A24",
+        "A27"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A24",
+        "A22"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "核心结论一致：暂停启用、补充解释、记录差异与复核人时间，无法排除风险时升级，无关键遗漏。",
+      "answer_preview": "资料明确要求：合同、立项文件、资质证书和监管协议出现项目名称、合同编号、承包主体不一致时，应先暂停启用，并补充解释材料；经办人员不能仅因营业执照和身份证明齐全就放行。具体到成都工程款材料，建设工程施工合同需核对项目名称、发包方、承包主体和用途一致，项目主体不一致时不得启用；项目立项或核准文件需核对项目名称、编号和主管部门；符合A22条件的，还应核对监管主体、"
+    },
+    {
+      "case_id": "MH-051",
+      "category": "多跳检索",
+      "target_codes": [
+        "A33",
+        "A36"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A36"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "结论正确，指出需监理与建设单位双重确认，缺建设单位确认不得划付，与参考答案一致。",
+      "answer_preview": "不能付款。根据现行补充通知，重点监管资金改为单笔300万元、日累计800万元，并增加施工监理和建设单位双重确认。该笔280万元虽未超过单笔300万元限额，但仅有监理确认、建设单位尚未确认，未满足“施工监理和建设单位双重确认”的要求，因此不具备付款条件。"
+    },
+    {
+      "case_id": "MH-061",
+      "category": "多跳检索",
+      "target_codes": [
+        "A45",
+        "A48"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A48",
+        "A45"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "结论一致：超10%须受托管理人确认，偿债资金须直付债权人，不得经关联公司代付。",
+      "answer_preview": "不可以。资料来源明确要求：单笔使用超过募集资金净额10%时须取得受托管理人确认，且偿债用途必须直接支付至债权人账户；同时不得用于未披露关联交易。若先在超过10%的阈值下取得受托管理人确认，仍须直接支付至债权人账户，不能先转给关联公司再代付。资料未说明向关联公司转款再代付是否可在特殊情况下例外，因此不应采用该路径。"
+    },
+    {
+      "case_id": "MH-071",
+      "category": "多跳检索",
+      "target_codes": [
+        "A57",
+        "A60"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A57",
+        "A59",
+        "A60"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "incorrect",
+      "judge_reason": "未明确回答“不能”，反而称资料未规定跨案件调拨，与A57账户隔离、A60例外不突破隔离的结论相悖",
+      "answer_preview": "根据现有资料，无法直接得出“可以”调用的结论，资料也未明确规定同一管理人负责的多个破产案件之间资金能否相互调剂。资料明确的是：破产管理人专用账户的资金来源限于债务人接管资金、资产处置款、追收款和共益融资，允许用途限于破产费用、共益债务、职工安置和经法院确认的分配支出，任何与上述来源和用途不一致的资金都必须暂停自动处理并重新进行规则定位（资料3、5）；支付时银"
+    },
+    {
+      "case_id": "MH-081",
+      "category": "多跳检索",
+      "target_codes": [
+        "A73",
+        "A76"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A76",
+        "A73"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "结论一致：不可免抽查，须5个工作日内完成并核验来源、用途、受款方，补充内容无矛盾。",
+      "answer_preview": "不可以。资料明确要求，符合支付便利化条件的客户可凭支付命令先行办理，但银行应在5个工作日内完成抽查；高风险客户不得适用支付便利化。同时，持续监测要求持续核对资本金来源、结汇用途和受款方，抽查发现异常应立即暂停便利化；系统预警不能由经办人员单独关闭。"
+    },
+    {
+      "case_id": "MH-091",
+      "category": "多跳检索",
+      "target_codes": [
+        "A85",
+        "A88"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A85",
+        "A88"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "结论为不可以，且准确说明未闭卷前禁止支取或跨业务占用，释放条件未满足，与参考答案一致。",
+      "answer_preview": "不可以。资料明确要求：保证金按授信审批比例足额缴存并冻结，信用证未闭卷前不得自主支取或挪作其他业务；信用证开立期间保证金冻结并用于到期付款、追索或授信风险覆盖；信用证注销、到期未用或授信替代条件满足后方可释放，存在未决索赔时还要继续冻结争议金额。此外，不得与银行承兑汇票保证金、信用证结算款或一般结算资金混用。因此，在信用证尚未闭卷的情况下，客户不能自主支取该"
+    },
+    {
+      "case_id": "VER-001",
+      "category": "版本更新",
+      "target_codes": [
+        "A05",
+        "A28"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A28",
+        "A24",
+        "A22"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "incorrect",
+      "judge_reason": "未给出材料清单与额度数值，称无法还原，与参考答案直接矛盾",
+      "answer_preview": "现有资料无法还原2025年1月15日成都工程款专户“当时的材料”和“额度”的具体内容。可确认的相关事实是：A05《成都分行工程款专用账户操作规程（2024版）》有效至2025-02-28，A02 V1.2自2025-03-01起生效并替代A05对新受理业务的办理依据；A22和A24均于2025-06-01生效，A24明确“不单独创造账户类型、支付额度或审批权"
+    },
+    {
+      "case_id": "VER-011",
+      "category": "版本更新",
+      "target_codes": [
+        "A21",
+        "A28"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A28"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "核心结论一致：已启用历史账户不自动改写，仅在重大变更等情形重新定位；对300万金额的保留说明不构成错误。",
+      "answer_preview": "不会。资料显示，2025-03-01以前已完成启用的历史账户，不因公告自动改写历史办理记录；A02 V1.2自2025-03-01起替代A05适用于新受理业务，即2025-03-01及以后新受理、尚未完成启用的成都建筑企业工程款专用账户应按A02重新定位。已经启用的老账户只有后续发生重大变更、用途变化或关键材料失效时，才应重新执行规则定位。至于是否自动改成“"
+    },
+    {
+      "case_id": "VER-021",
+      "category": "版本更新",
+      "target_codes": [
+        "A02",
+        "A21",
+        "A22"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A22"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "结论一致：通知仅增加材料，不调整限额，仍为300万/1000万、T+3。",
+      "answer_preview": "不会。A22明确是“增加材料”通知，不是“修改限额”通知；它不调整A02的单笔支付限额、日累计支付限额、付款启用时间、柜面与企业网银渠道控制、运营主管复核和成都分行公司金融运营部终审路径。因此成都工程款专用账户的限额仍以A02为准，A22只对其作附加条件补充，不能把A22的附加材料误认为新的支付限额。"
+    },
+    {
+      "case_id": "VER-031",
+      "category": "版本更新",
+      "target_codes": [
+        "A10",
+        "A21",
+        "A23",
+        "A29"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A23",
+        "A29"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "核心结论一致：仅调整单笔、日累计和付款启用时点，材料、审批、用途等仍按基础规程执行。",
+      "answer_preview": "不是。A23仅对A10普通企业基本户的三个支付参数字段作调整，即单笔、日累计和付款启用时点；本次调整并未涉及开户材料、审批部门和账户用途的变更。资料明确说明：A10未被本通知修改的材料、审批和风险控制继续有效；材料、审批岗位、账户用途和风险控制仍按A10执行，除非后续另有正式文件明确修改。同时需注意，本规则适用于非自贸区、非小微专门场景的上海普通企业基本户，"
+    },
+    {
+      "case_id": "VER-041",
+      "category": "版本更新",
+      "target_codes": [
+        "A10",
+        "A11",
+        "A12",
+        "A23",
+        "A30"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A12"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "核心结论一致：不得仅凭自述先按小微参数办理，须先完成本行划型认定。",
+      "answer_preview": "不可以。资料明确要求：未完成本行划型认定的，不得仅凭客户自述按小微企业口径办理；适用客户为经本行小微企业划型认定的企业法人，且申请材料中必须提交小微企业划型认定表，材料缺失时不得以承诺函替代制度明确列示的必备材料。因此，客户2025年5月自述为小微不能先行按小微参数开户，须先取得本行的划型认定。"
+    },
+    {
+      "case_id": "VER-051",
+      "category": "版本更新",
+      "target_codes": [
+        "A33",
+        "A35",
+        "A21"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A35"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "partial",
+      "judge_reason": "正确指出按A33现行规程、A35已废止仅追溯，但遗漏“叠加办理时已生效的补充通知”这一关键要求。",
+      "answer_preview": "应按现行规程办理。资料显示，旧版《全国房地产预售资金监管专户操作规程（旧版）》（制度编号A35，版本V1.0）已废止，失效日期为2025-07-01，且明确“自2025-07-01起由A33替代，仅用于历史业务追溯，不得用于新业务办理”。柜员办理新业务时不应依据旧版，而应按现行主规程A33执行。资料同时要求，办理人员应先识别资金来源和真实业务目的，再判断账户"
+    },
+    {
+      "case_id": "VER-061",
+      "category": "版本更新",
+      "target_codes": [
+        "A53",
+        "A55",
+        "A21"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A53",
+        "A55"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "partial",
+      "judge_reason": "答出现行主规程正确，但未说明旧版已废止仅用于历史追溯，也遗漏叠加办理时已生效的补充通知。",
+      "answer_preview": "应看现行版《全国公益慈善捐赠资金专户操作规程》（资料4明确该文件状态为现行有效、为公益慈善捐赠文档家族的现行主规程）。资料1和资料2在适用边界中说明，本文件仅适用于公益慈善捐赠资金专户，而基金会日常运营结算账户与之存在较高文本和业务名称相似度，但两者必须分别适用，不能依据较宽松的参数进行选择。因此，基金会申请慈善捐赠专户，材料审核应依据现行版公益慈善捐赠资金"
+    },
+    {
+      "case_id": "VER-071",
+      "category": "版本更新",
+      "target_codes": [
+        "A73",
+        "A75",
+        "A21"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A75",
+        "A73"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "partial",
+      "judge_reason": "核心结论正确（按A73现行版），但遗漏了“还应叠加办理时已生效的补充通知”这一要求。",
+      "answer_preview": "新办外汇资本金账户应适用现行有效的A73（V2.0，《全国外商投资企业外汇资本金账户操作规程》）。A75旧版文件状态为“已废止”，自2025-11月01日起由A73替代，并注明“仅用于历史业务追溯，不得用于新业务办理”；A73文件状态为“现行有效”，生效日期为2025-11-01，被标注为“现行主规程”。因此银行审核新办资本金账户资料时按A73执行，旧版A7"
+    },
+    {
+      "case_id": "VER-081",
+      "category": "版本更新",
+      "target_codes": [
+        "A93",
+        "A95",
+        "A21"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A95",
+        "A93"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "明确新业务按业务发生日现行版执行，历史版仅用于追溯，并叠加生效补充通知，与参考答案一致。",
+      "answer_preview": "新银团项目开立贷款监管账户时，规则定位环节需核对现行主规程、历史版本、补充通知及相似业务规程，并记录选择理由。资料明确下：本文件（现行主规程）状态为现行有效，新业务必须以业务发生日有效的文件为准；历史业务追溯才保留当时适用版本并说明后续替代关系。因此，新银团项目提款审核应按业务发生日有效的现行版执行；若遇后续正式补充通知，则按字段级优先规则合并执行。系统录入"
+    },
+    {
+      "case_id": "VER-091",
+      "category": "版本更新",
+      "target_codes": [
+        "A57",
+        "A60",
+        "A21"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A60"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "partial",
+      "judge_reason": "结论称仍按原要求，未明确按A60重新判断、修改字段执行新通知，仅部分提及重新判断。",
+      "answer_preview": "书面指令和会签仍须按原要求执行。资料显示，本通知适用于新发生和尚未完成的相关业务，已完成支付不追溯调整，而处于审核、冻结或待补材料状态的业务应在执行前重新判断是否触发本通知。该9月已审批、10月后才执行的业务属于尚未完成的业务，因此在执行前仍需按现行要求判断。法院书面紧急指令虽可优先执行止损和共益债务支付，但须核验文书真实性，并在2个工作日内补齐内部会签；同"
+    },
+    {
+      "case_id": "SIM-001",
+      "category": "相似文档",
+      "target_codes": [
+        "A01",
+        "A02"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A02",
+        "A08"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "明确成都适用范围内优先适用成都规程，与参考答案核心结论一致，仅未列具体参数。",
+      "answer_preview": "资料未明确给出“成都本地工程是否属于全国工程”或“全国通用规程与成都细则如何选择”的直接判断。成都现行规程的适用范围是“成都分行辖内，为注册地或工程项目所在地在成都市的建筑施工企业办理工程款专用账户”，且规定“在成都适用范围内优先于A01全国通用规程”。资料还提示，适用判断须按“业务目的—账户类型—属地范围—客群条件—版本日期”的顺序完成，同一客户可能符合多"
+    },
+    {
+      "case_id": "SIM-011",
+      "category": "相似文档",
+      "target_codes": [
+        "A20",
+        "A32"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A78",
+        "A30",
+        "A85"
+      ],
+      "cited_any_target": false,
+      "cited_all_targets": false,
+      "verdict": "partial",
+      "judge_reason": "结论“不能”正确，但未说明保证金账户不得普通对外支付、监管账户按受托支付清单付款的具体规则，属关键遗漏。",
+      "answer_preview": "不能仅因客户称“都是银行控制资金”就按同一套付款规则处理。资料显示，账户不能凭名称或客户说法直接判断，应分别确认业务目的及专门规程；同一客户即使同时使用多个账户，不同账户的材料、审批和支付参数也必须分别核验，不能因客户主体相同而相互替代。资料中“保证金”账户的资金来源、允许用途和禁止用途有明确规则；但现有资料没有明确说明“监管”账户对应哪一种账户类型及其具体"
+    },
+    {
+      "case_id": "SIM-021",
+      "category": "相似文档",
+      "target_codes": [
+        "A18",
+        "A32",
+        "A30"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A18",
+        "A25",
+        "A33"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "partial",
+      "judge_reason": "正确指出需补充资金来源等信息，但未给出贷款受托支付走监管户的选户结论，仅单方面说明临时户边界。",
+      "answer_preview": "资料未提供“贷款监管户”的制度定位或识别规则，因此无法直接对比两者并给出选户结论；只能明确项目临时存款账户（A18）的适用边界：其核心业务目的为满足普通项目阶段性资金收付需要，判断时应先确认资金目的，是注册验资、普通短期项目收支，还是注册地以外施工项目收支；普通短期项目走A18，但异地施工和注册验资除外；注册地以外施工项目对应A19，在成都还需按A07地方细"
+    },
+    {
+      "case_id": "SIM-031",
+      "category": "相似文档",
+      "target_codes": [
+        "A02",
+        "A03",
+        "A04"
+      ],
+      "outcome": "abstained"
+    },
+    {
+      "case_id": "SIM-041",
+      "category": "相似文档",
+      "target_codes": [
+        "A04",
+        "A15",
+        "A30"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A15",
+        "A04"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "结论一致：需先确认资金用途，工程款收付走工程款专户，生产经营结算走制造业一般户，并要求补充信息。",
+      "answer_preview": "根据资料，应判断资金用途后再定账户类型。资料1明确：通用规程的适用范围是“在苏州注册并从事生产制造活动的企业办理一般存款账户”，客户条件是“苏州制造业企业，且已持有有效基本存款账户”，且“苏州制造业场景优先于A14”。资料4明确：工程款专用账户的核心业务目的是“苏州建设工程合同项下工程款收付与项目成本结算”。资料2明确：工程款专用账户在苏州的适用客户是“承接"
+    },
+    {
+      "case_id": "SIM-051",
+      "category": "相似文档",
+      "target_codes": [
+        "A33",
+        "A34"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A35"
+      ],
+      "cited_any_target": false,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "明确指向预售资金监管专户，资金来源与用途表述与参考答案一致，未混用资本金账户。",
+      "answer_preview": "购房人支付的预售房款应放入房地产预售资金监管专户。该账户服务对象为取得商品房预售许可的房地产开发企业，资金主要来源为购房人预售房款及按揭贷款回款；允许用途限于工程建设、法定税费及经核验的项目配套支出，不得用于集团内部拆借、土地竞拍保证金或与本项目无关的关联方往来。"
+    },
+    {
+      "case_id": "SIM-061",
+      "category": "相似文档",
+      "target_codes": [
+        "A53",
+        "A54"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A55",
+        "A53"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "明确指定公益项目捐款应进慈善捐赠资金专户，并说明不得与运营结算账户混用，与标准答案一致。",
+      "answer_preview": "基金会收到指定公益项目的捐款，应进入公益慈善捐赠资金专户。资料明确，该专户不得用于组织日常经营、个人报销、与公益项目无关的投资或捐赠人利益返还；而基金会日常运营结算账户的资金来源为非限定性收入、服务收入和依法提取的管理费用，用途为工资、办公、审计和日常运营支出，与指定公益项目捐款不同。判断账户时，应按“业务目的—资金来源—账户类型—客户与属地—文件状态—版本"
+    },
+    {
+      "case_id": "SIM-071",
+      "category": "相似文档",
+      "target_codes": [
+        "A73",
+        "A74"
+      ],
+      "outcome": "failed",
+      "error_type": "GenerationError"
+    },
+    {
+      "case_id": "SIM-081",
+      "category": "相似文档",
+      "target_codes": [
+        "A93",
+        "A94"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A93"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "明确回答应进入银团贷款监管账户，并指出不得套用单一银行受托支付规则，与参考答案一致。",
+      "answer_preview": "多家银行共同向项目放款时，贷款资金应进入银团贷款资金监管账户。该账户服务对象为获得多家银行组成的银团贷款、并由本行担任代理行或账户行的借款人；资金主要来源为银团成员行按份额发放的贷款资金及约定自筹资金。应适用银团贷款资金监管制度，不得套用单一银行受托支付规则。"
+    },
+    {
+      "case_id": "SIM-091",
+      "category": "相似文档",
+      "target_codes": [
+        "A57",
+        "A58"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A58",
+        "A57"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "结论正确：司法破产应适用破产管理人专用账户规则，不能按自行清算账户办理，与参考答案一致。",
+      "answer_preview": "不能按自行清算账户办理。法院已受理破产并指定管理人的情形属于司法破产程序，应适用破产管理人专用账户的相关规定，而非普通清算账户规则。资料明确：普通清算账户按股东会确认的清算方案支付，“不适用法院破产程序的优先清偿顺序”；清算组企业清算结算账户的服务对象是“非司法破产程序中的企业清算组”，与破产管理人专用账户“两套制度必须分别适用，不能依据较宽松的参数进行选择"
+    },
+    {
+      "case_id": "LR-001",
+      "category": "逻辑推理与边界",
+      "target_codes": [
+        "A02",
+        "A26"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A02",
+        "A26"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "结论为周三不能付款、最早周四，与参考答案一致，虽开头表述略矛盾但最终结论正确。",
+      "answer_preview": "可以付款，但需以账户已完成启用且适用T+3规则为前提。资料表明：付款启用时点为账户启用后T+3个工作日；若某账户周一完成系统启用，则周二、周三、周四分别为第1、2、3个工作日，遇法定节假日应跳过顺延。问题未提供该账户除“周一启用”外的数据，故按周一启用、T+3工作日、本周无假期计算，周三仅为第2个工作日，尚未达到T+3付款启用时点，周三下午不能付款。另需注意"
+    },
+    {
+      "case_id": "LR-011",
+      "category": "逻辑推理与边界",
+      "target_codes": [
+        "A02",
+        "A26"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A26",
+        "A02"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "两笔均未超300万单笔阈值，日累计310万未达1000万上限，结论与参考答案一致，补充T+3提示不构成错误。",
+      "answer_preview": "资料支持对成都工程款专户同日付款的额度判断：该专户单笔限额为300万元、日累计限额为1000万元，单笔限额与日累计限额同时生效；同日先付280万元、再付30万元，合计310万元，两笔单笔均未超过300万元，但日累计需继续按310万元控制，未达到1000万元日累计上限。资料未明确“今天”该账户是否已到T+3个付款启用时点，因此无法据此判断今天能否实际办理付款。"
+    },
+    {
+      "case_id": "LR-021",
+      "category": "逻辑推理与边界",
+      "target_codes": [
+        "A20",
+        "A30"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A20",
+        "A31",
+        "A16"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "结论为不能参照基本户设500万，并说明承兑保证金不得普通对外支付、无参照依据，与标准答案一致。",
+      "answer_preview": "不能参照基本户设500万元。资料显示，500万元单笔支付限额对应的是另一类保证金账户的规定（该资料明确其不适用于银行承兑汇票保证金账户）；而本规程明确“承兑保证金业务仅适用本规程”，该规程规定承兑保证金账户“不设对外支付限额”，且不得对外支付、不开通普通对外转账，因此不存在参照基本户自行设定单笔限额的依据。"
+    },
+    {
+      "case_id": "LR-031",
+      "category": "逻辑推理与边界",
+      "target_codes": [
+        "A21",
+        "A30"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A30",
+        "A27"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "核心结论一致：他人做法、历史习惯不能替代现行制度或必备材料，无关键遗漏。",
+      "answer_preview": "不能。资料明确规定，客户说“别人都这么办”不能作为例外理由，历史习惯和口头经验不能替代现行制度、正式补充通知和实际适用条件。同时，承诺函不能替代制度列明的必备材料，口头审批、先启用后补材料和跳过复核节点也不符合账户运营要求。因此，同行业或隔壁网点的做法本身不能作为放宽材料的依据，仍应按现行制度及实际适用条件判断。"
+    },
+    {
+      "case_id": "LR-041",
+      "category": "逻辑推理与边界",
+      "target_codes": [
+        "A30"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A30",
+        "A17",
+        "A04"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "先确认资金用途、账户类型、注册地、项目所在地、行业客群及办理时间再给清单，与参考答案一致。",
+      "answer_preview": "资料中没有通用“专户”的统一材料清单。资料明确要求：客户只说“想开个专户”时，应先确认资金用途、账户类型、注册地、项目所在地、客户行业或客群，以及计划办理时间，缺少这些信息时不能直接给出唯一材料。资料中仅列示了两类具体账户的必备材料：其一，某账户须提交市场主体名称预先登记通知书、全体股东或发起人身份证明、公司章程草案、经办人授权书及身份证明；其二，另一账户须"
+    },
+    {
+      "case_id": "LR-051",
+      "category": "逻辑推理与边界",
+      "target_codes": [
+        "A33",
+        "A34",
+        "A30"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A35"
+      ],
+      "cited_any_target": false,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "结论为不能直接给额度，要求先追问资金来源、用途、地区、日期等信息，与参考答案一致。",
+      "answer_preview": "不能直接给出额度。资料明确要求，在客户不能提供足以判断账户类型、资金来源、适用地区、办理日期或业务目的的信息时，应先追问，不得直接给出确定参数。资料提示，预售资金监管专户与房地产项目资本金监管账户存在较高文本和业务名称相似度，两套制度必须分别适用，不能依据较宽松的参数进行选择；其中，房地产项目资本金监管账户的资金来源为股东投入和项目公司自有资本金。因此，客户"
+    },
+    {
+      "case_id": "LR-061",
+      "category": "逻辑推理与边界",
+      "target_codes": [
+        "A45",
+        "A48"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A45"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "结论与官方一致：禁止用于股东分红，金额小不改变，银行应拒绝并记录。",
+      "answer_preview": "不能。资料明确规定，债券募集资金专户不得用于股东分红，即使金额很小也不改变这一禁止规定；命中禁止情形时银行应拒绝办理并形成原因记录。"
+    },
+    {
+      "case_id": "LR-071",
+      "category": "逻辑推理与边界",
+      "target_codes": [
+        "A57",
+        "A60"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A60"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": false,
+      "verdict": "correct",
+      "judge_reason": "结论一致：不能仅凭电话执行，须核验书面紧急指令真实性，缺失时暂停并要求补充授权。",
+      "answer_preview": "根据A60补充通知，法院出具的“书面紧急指令”可以在核验文书真实性后优先执行止损和共益债务支付，并在2个工作日内补齐内部会签。仅以“法官电话通知”方式付款，资料中没有支持依据；且补充通知还要求留存法官书面紧急指令等办理依据。因此，银行不能仅凭电话通知执行付款。"
+    },
+    {
+      "case_id": "LR-081",
+      "category": "逻辑推理与边界",
+      "target_codes": [
+        "A73",
+        "A74"
+      ],
+      "outcome": "failed",
+      "error_type": "GenerationError"
+    },
+    {
+      "case_id": "LR-091",
+      "category": "逻辑推理与边界",
+      "target_codes": [
+        "A85",
+        "A88"
+      ],
+      "outcome": "answered",
+      "cited_codes": [
+        "A88",
+        "A85"
+      ],
+      "cited_any_target": true,
+      "cited_all_targets": true,
+      "verdict": "correct",
+      "judge_reason": "结论与官方一致：不能全退，争议金额继续冻结，无争议部分需满足释放条件并会签后解冻。",
+      "answer_preview": "不能全部退还。资料明确：信用证注销、到期未用或授信替代条件满足后方可释放保证金，但存在未决索赔时须继续冻结争议金额；账户有效期也是至对应信用证闭卷及争议事项全部处理完毕。因此，到期未用只是释放条件之一，尚有索赔争议时，争议金额对应的部分不能释放，只能处理其余无争议部分（且需按会签等审批要求办理）。"
+    }
+  ]
+}
