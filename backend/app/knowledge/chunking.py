@@ -166,9 +166,10 @@ class _LineSpan:
     section_path: str | None
 
 
-def _scan_lines(text: str) -> list[_LineSpan]:
+def _scan_lines(text: str, *, document_title: str | None = None) -> list[_LineSpan]:
     lines: list[_LineSpan] = []
-    stack: list[tuple[int, str]] = []
+    root_title = document_title.strip() if isinstance(document_title, str) and document_title.strip() else None
+    stack: list[tuple[int, str]] = [(0, root_title)] if root_title else []
     in_code_fence = False
     cursor = 0
     for raw in text.splitlines(keepends=True):
@@ -209,13 +210,14 @@ def split_structured_text(
     *,
     chunk_size: int = DEFAULT_CHUNK_SIZE,
     overlap: int = DEFAULT_CHUNK_OVERLAP,
+    document_title: str | None = None,
 ) -> list[TextChunk]:
-    """结构感知切块（structure-v2）：保留章节面包屑、保护表格行与句读边界。"""
+    """结构感知切块（structure-v2）：保留文档根标识与章节面包屑、保护表格行与句读边界。"""
     _validate_inputs(document_id, text, chunk_size, overlap, "structure")
     if not text.strip():
         return []
 
-    lines = _scan_lines(text)
+    lines = _scan_lines(text, document_title=document_title)
     if not lines:
         return []
 
@@ -314,12 +316,17 @@ def split_text(
     chunk_size: int = DEFAULT_CHUNK_SIZE,
     overlap: int = DEFAULT_CHUNK_OVERLAP,
     strategy: ChunkingStrategy = "character",
+    document_title: str | None = None,
 ) -> list[TextChunk]:
     """块从 1 编号；[start_char, end_char) 可直接用于原文切片。"""
     _validate_inputs(document_id, text, chunk_size, overlap, strategy)
     if strategy == "structure":
         return split_structured_text(
-            document_id, text, chunk_size=chunk_size, overlap=overlap
+            document_id,
+            text,
+            chunk_size=chunk_size,
+            overlap=overlap,
+            document_title=document_title,
         )
     if not text.strip():
         return []

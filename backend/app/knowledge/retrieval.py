@@ -204,6 +204,29 @@ def _row_to_hit(row: dict) -> SearchHit:
     )
 
 
+def _apply_doc_diversity(hits: list[SearchHit], top_k: int, max_chunks_per_doc: int | None) -> list[SearchHit]:
+    """按文档限制最多占用名额，避免细粒度切块时单一 PDF 霸占 Top-K，挤掉多跳题所需的其他关联文档。"""
+    if max_chunks_per_doc is None or max_chunks_per_doc < 1:
+        return hits[:top_k]
+    counts: dict[UUID, int] = {}
+    selected: list[SearchHit] = []
+    overflow: list[SearchHit] = []
+    for hit in hits:
+        used = counts.get(hit.document_id, 0)
+        if used < max_chunks_per_doc:
+            selected.append(hit)
+            counts[hit.document_id] = used + 1
+            if len(selected) >= top_k:
+                return selected
+        else:
+            overflow.append(hit)
+    for hit in overflow:
+        if len(selected) >= top_k:
+            break
+        selected.append(hit)
+    return selected
+
+
 def _search_pg_hybrid(
     session: Session,
     workspace_id: UUID,
@@ -211,8 +234,11 @@ def _search_pg_hybrid(
     query: str,
     query_vector: list[float],
     top_k: int,
+    *,
+    max_chunks_per_doc: int | None = None,
 ) -> list[SearchHit]:
-    """将稠密检索（pgvector HNSW）与稀疏词项检索（PostgreSQL GIN tsvector）双路下推至数据库层，仅传输 Top-20 候选做 RRF 融合。"""
+    """将稠密检索（pgvector HNSW）与稀疏词项检索（PostgreSQL GIN tsvector）双路下推至数据库层，仅传输 Top 候选做 RRF 融合。"""
+    pool_limit = CHANNEL_LIMIT * 2 if max_chunks_per_doc is not None else CHANNEL_LIMIT
     distance = Chunk.embedding.cosine_distance(query_vector).label("distance")
     base_columns = (
         Chunk.id.label("chunk_id"),
@@ -231,7 +257,7 @@ def _search_pg_hybrid(
         .join(KnowledgeBase, Document.knowledge_base_id == KnowledgeBase.id)
         .where(*_scope(workspace_id, knowledge_base_id))
         .order_by(distance.asc(), Chunk.id.asc())
-        .limit(CHANNEL_LIMIT)
+        .limit(pool_limit)
     )
     vector_hits = [_row_to_hit(dict(row)) for row in session.execute(vector_stmt).mappings()]
     by_id: dict[UUID, SearchHit] = {hit.chunk_id: hit for hit in vector_hits}
@@ -239,7 +265,13 @@ def _search_pg_hybrid(
     lexical_matches: list[LexicalMatch] = []
     tsq_str = build_lexical_tsquery(query)
     if tsq_str is not None:
-        tsquery = func.to_tsquery("simple", tsq_str)
+        # 必须使用 CAST(:tsq AS tsquery) 而非 to_tsquery('simple', :tsq)：
+        # to_tsquery 会把 'zh:工程' / 'word:err-403' 中的冒号重新分词为短语操作符 'zh' <-> '工程'，
+        # 导致与 tsvector 中字面量词元永远无法命中；CAST AS tsquery 保留完整词元以正确走 GIN 索引。
+        from sqlalchemy import cast
+        from sqlalchemy.dialects.postgresql import TSQUERY
+
+        tsquery = cast(tsq_str, TSQUERY)
         lex_score = func.ts_rank_cd(Chunk.search_tsv, tsquery).label("lex_score")
         lexical_stmt = (
             select(*base_columns, lex_score)
@@ -251,7 +283,7 @@ def _search_pg_hybrid(
                 Chunk.search_tsv.op("@@")(tsquery),
             )
             .order_by(lex_score.desc(), Chunk.id.asc())
-            .limit(CHANNEL_LIMIT)
+            .limit(pool_limit)
         )
         for row in session.execute(lexical_stmt).mappings():
             row_dict = dict(row)
@@ -261,8 +293,9 @@ def _search_pg_hybrid(
                 by_id.setdefault(hit.chunk_id, hit)
                 lexical_matches.append(LexicalMatch(hit.chunk_id, score_val))
 
-    fused = fuse_rankings([hit.chunk_id for hit in vector_hits], lexical_matches, top_k)
-    return [
+    fused_limit = pool_limit if max_chunks_per_doc is not None else top_k
+    fused = fuse_rankings([hit.chunk_id for hit in vector_hits], lexical_matches, fused_limit)
+    ordered = [
         replace(
             by_id[match.chunk_id],
             fusion_score=match.score,
@@ -272,6 +305,7 @@ def _search_pg_hybrid(
         )
         for match in fused
     ]
+    return _apply_doc_diversity(ordered, top_k, max_chunks_per_doc)
 
 
 def search_knowledge_base(
@@ -283,6 +317,7 @@ def search_knowledge_base(
     *,
     top_k: int = 5,
     strategy: SearchStrategy = "vector",
+    max_chunks_per_doc: int | None = None,
 ) -> SearchResult:
     """调用方提供无活动事务的会话；模型请求期间不持有数据库事务。"""
     if not isinstance(query, str):
@@ -311,6 +346,8 @@ def search_knowledge_base(
             return _result(profile if configured else None, [], strategy, empty_reason=reason)
         if not configured:
             raise RetrievalStateError("知识库已有可检索向量，但缺少模型配置")
+        if strategy == "vector" and max_chunks_per_doc is not None:
+            hits = _apply_doc_diversity(hits, top_k, max_chunks_per_doc)
         if strategy == "hybrid":
             _check_hybrid_capacity(session, workspace_id, knowledge_base_id)
 
@@ -325,7 +362,8 @@ def search_knowledge_base(
             raise RetrievalConflictError("知识库模型配置在查询期间发生变化")
         if strategy == "pg_hybrid":
             hits = _search_pg_hybrid(
-                session, workspace_id, knowledge_base_id, query, query_vector, top_k
+                session, workspace_id, knowledge_base_id, query, query_vector, top_k,
+                max_chunks_per_doc=max_chunks_per_doc,
             )
             return _result(
                 profile,
@@ -334,6 +372,8 @@ def search_knowledge_base(
                 empty_reason="no_matching_chunks" if not hits else None,
             )
 
+        if strategy == "vector" and max_chunks_per_doc is not None:
+            hits = _apply_doc_diversity(hits, top_k, max_chunks_per_doc)
         if strategy == "hybrid":
             _check_hybrid_capacity(session, workspace_id, knowledge_base_id)
         distance = Chunk.embedding.cosine_distance(query_vector).label("distance")
@@ -354,7 +394,8 @@ def search_knowledge_base(
             .where(*_scope(workspace_id, knowledge_base_id))
         )
         if strategy == "vector":
-            statement = statement.order_by(distance.asc(), Chunk.id.asc()).limit(top_k)
+            fetch_limit = top_k * 4 if max_chunks_per_doc is not None else top_k
+            statement = statement.order_by(distance.asc(), Chunk.id.asc()).limit(fetch_limit)
         else:
             statement = statement.order_by(Chunk.id.asc()).limit(MAX_HYBRID_CHUNKS + 1)
         hits = []
@@ -370,6 +411,8 @@ def search_knowledge_base(
                 hits.append(_row_to_hit(dict(row)))
         finally:
             rows.close()
+        if strategy == "vector" and max_chunks_per_doc is not None:
+            hits = _apply_doc_diversity(hits, top_k, max_chunks_per_doc)
         if strategy == "hybrid":
             vector_hits = sorted(hits, key=lambda hit: (hit.distance, hit.chunk_id))[:CHANNEL_LIMIT]
             lexical = lexical_ranking(query, {hit.chunk_id: hit.content for hit in hits})

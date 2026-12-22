@@ -25,11 +25,15 @@ def search_with_reranking(
     top_k: int = 5, strategy: SearchStrategy = "vector",
     rerank: bool = False, candidate_k: int = 20,
     rerank_provider: RerankProvider | None = None,
+    max_chunks_per_doc: int | None = None,
 ) -> SearchResult:
     if type(rerank) is not bool:
         raise RerankInputError("重排开关必须是布尔值")
     if not rerank:
-        return search_knowledge_base(session, provider, workspace_id, knowledge_base_id, query, top_k=top_k, strategy=strategy)
+        return search_knowledge_base(
+            session, provider, workspace_id, knowledge_base_id, query,
+            top_k=top_k, strategy=strategy, max_chunks_per_doc=max_chunks_per_doc,
+        )
     if (
         type(top_k) is not int or not 1 <= top_k <= MAX_TOP_K
         or type(candidate_k) is not int or not top_k <= candidate_k <= MAX_RERANK_CANDIDATES
@@ -38,7 +42,8 @@ def search_with_reranking(
     if rerank_provider is None:
         raise RerankConfigurationError("开启重排时必须提供重排服务")
     retrieved = search_knowledge_base(
-        session, provider, workspace_id, knowledge_base_id, query, top_k=candidate_k, strategy=strategy,
+        session, provider, workspace_id, knowledge_base_id, query,
+        top_k=candidate_k, strategy=strategy, max_chunks_per_doc=max_chunks_per_doc,
     )
     if not retrieved.results:
         return replace(retrieved, reranking=RerankTrace(status="skipped_empty", candidate_count=0, elapsed_ms=0.0))

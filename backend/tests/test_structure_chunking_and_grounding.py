@@ -141,3 +141,22 @@ def test_citation_validation_recovers_cross_line_pdf_whitespace_to_exact_verbati
     assert citation.quote == expected_verbatim
     assert citation.start_char == 300 + pdf_chunk.index(expected_verbatim)
     assert citation.end_char == citation.start_char + len(expected_verbatim)
+
+
+def test_citation_validation_recovers_mid_word_chinese_pdf_line_wrap() -> None:
+    pdf_chunk = "经办人员通过内部名\n单系统与登记平台交叉校验，发现异常须暂停受理\n。"
+    hit = _hit(pdf_chunk, start_char=10)
+    llm_quote = "经办人员通过内部名单系统与登记平台交叉校验，发现异常须暂停受理。"
+    draft = GeneratedAnswer(
+        answer="经办人员须通过内部名单系统与登记平台交叉校验。",
+        abstained=False,
+        citations=[GeneratedCitation(source_id=1, quote=llm_quote)],
+    )
+    result = answer_from_hits(_StubGeneration(draft), "受理前怎么核验？", [hit])
+    assert not result.abstained
+    assert len(result.citations) == 1
+    cit = result.citations[0]
+    assert cit.quote == pdf_chunk
+    assert cit.start_char == 10
+    assert cit.end_char == 10 + len(pdf_chunk)
+

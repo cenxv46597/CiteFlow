@@ -1,5 +1,6 @@
 """在一个事务中保存文档的整批切块，支持 character-v1 与 structure-v2，同配置重试幂等复用。"""
 
+from pathlib import Path
 from uuid import UUID
 
 from sqlalchemy import select
@@ -104,8 +105,18 @@ def persist_document_chunks(
             or total_characters > MAX_CHUNK_CHARACTERS_PER_DOCUMENT
         ):
             raise ChunkingLimitError("切块数量或总文本量超过单次处理上限")
+        doc_title = (
+            Path(document.original_filename).stem.replace("_", " ").strip()
+            if strategy == "structure"
+            else None
+        )
         text_chunks = split_text(
-            document_id, text, chunk_size=chunk_size, overlap=overlap, strategy=strategy
+            document_id,
+            text,
+            chunk_size=chunk_size,
+            overlap=overlap,
+            strategy=strategy,
+            document_title=doc_title,
         )
         if not text_chunks:
             raise ChunkSourceError("解析文本为空，无法切块")

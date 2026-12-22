@@ -90,10 +90,42 @@ def _locate_quote_span(content: str, quote: str) -> tuple[int, int] | None:
 
     norm_content = "".join(norm_chars)
     pos = norm_content.find(norm_quote)
+    if pos >= 0:
+        end_pos = pos + len(norm_quote) - 1
+        return orig_starts[pos], orig_ends[end_pos]
+
+    # 兼容 PDF 中英文全半角标点与多余空格差异（仅用于定位，最终仍返回原文精确切片）
+    punct_map = str.maketrans({
+        "，": ",", "。": ".", "；": ";", "：": ":", "！": "!", "？": "?",
+        "（": "(", "）": ")", "“": '"', "”": '"', "‘": "'", "’": "'",
+        "－": "-", "—": "-", "　": " ",
+    })
+    fuzzy_content = norm_content.translate(punct_map)
+    fuzzy_quote = norm_quote.translate(punct_map)
+    pos = fuzzy_content.find(fuzzy_quote)
+    if pos >= 0:
+        end_pos = pos + len(fuzzy_quote) - 1
+        return orig_starts[pos], orig_ends[end_pos]
+
+    # Step 3：兼容 PDF 排版在中文词内硬插入换行符（例如 pypdf 提取为 "内部名\n单系统"），
+    # 去掉全部空白并做标点归一后定位，但仍严格返回原文本的精确连续切片 [start_char, end_char)。
+    ws_free_chars: list[str] = []
+    ws_free_orig_starts: list[int] = []
+    ws_free_orig_ends: list[int] = []
+    for idx, ch in enumerate(content):
+        if not ch.isspace():
+            ws_free_chars.append(ch.translate(punct_map))
+            ws_free_orig_starts.append(idx)
+            ws_free_orig_ends.append(idx + 1)
+    ws_free_content = "".join(ws_free_chars)
+    ws_free_quote = "".join(ch.translate(punct_map) for ch in trimmed if not ch.isspace())
+    if not ws_free_quote:
+        return None
+    pos = ws_free_content.find(ws_free_quote)
     if pos < 0:
         return None
-    end_pos = pos + len(norm_quote) - 1
-    return orig_starts[pos], orig_ends[end_pos]
+    end_pos = pos + len(ws_free_quote) - 1
+    return ws_free_orig_starts[pos], ws_free_orig_ends[end_pos]
 
 
 def _validate_citations(draft: GeneratedAnswer, selected: list[SearchHit]) -> list[AnswerCitation]:
