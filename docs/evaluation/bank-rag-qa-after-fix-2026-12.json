@@ -1,0 +1,929 @@
+{
+  "retrieval_diversity_450": {
+    "strategy": "structure-v2 + pg_hybrid + max_chunks_per_doc=2",
+    "any_doc_hit_at_5": 0.9622,
+    "doc_coverage_at_5": 0.7436,
+    "doc_coverage_at_10": 0.8288,
+    "all_target_docs_recall_at_5": 0.46,
+    "all_target_docs_recall_at_10": 0.6,
+    "mrr_at_5": 0.8623,
+    "pg_query_p50_ms": 244.64,
+    "pg_query_p95_ms": 326.43
+  },
+  "qa_50_after_fix": {
+    "total": 50,
+    "completed_pass_grounding": 14,
+    "answered_with_verified_citations": 14,
+    "abstained": 0,
+    "failed": 36,
+    "cited_official_target_rate": 0.9286,
+    "replay_integrity_pass_rate": 1.0,
+    "ttft_p50_ms": 650.07,
+    "ttft_p95_ms": 842.61,
+    "total_p50_ms": 2024.77,
+    "total_p95_ms": 3508.66,
+    "fail_breakdown": {
+      "citation_grounding_failed: 生成结果的引文不在对应原文中": 34,
+      "generation_failed: 回答服务返回的答案不符合约定格式。": 2
+    }
+  },
+  "generation_calls": 50,
+  "paid_embeddings": 0,
+  "cases": [
+    {
+      "case_id": "BF-001",
+      "category": "基础事实",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "BF-006",
+      "category": "基础事实",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 2,
+      "cited_official_target": true,
+      "ttft_ms": 717.7,
+      "total_ms": 1804.19
+    },
+    {
+      "case_id": "BF-011",
+      "category": "基础事实",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "BF-016",
+      "category": "基础事实",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "BF-021",
+      "category": "基础事实",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 4,
+      "cited_official_target": true,
+      "ttft_ms": 645.37,
+      "total_ms": 2024.77
+    },
+    {
+      "case_id": "BF-026",
+      "category": "基础事实",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "BF-031",
+      "category": "基础事实",
+      "status": "failed",
+      "error_code": "generation_failed",
+      "detail": "回答服务返回的答案不符合约定格式。"
+    },
+    {
+      "case_id": "BF-036",
+      "category": "基础事实",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "BF-041",
+      "category": "基础事实",
+      "status": "failed",
+      "error_code": "generation_failed",
+      "detail": "回答服务返回的答案不符合约定格式。"
+    },
+    {
+      "case_id": "BF-046",
+      "category": "基础事实",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 1,
+      "cited_official_target": true,
+      "ttft_ms": 764.91,
+      "total_ms": 2632.02
+    },
+    {
+      "case_id": "LR-001",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 599.76,
+      "total_ms": 1600.66
+    },
+    {
+      "case_id": "LR-011",
+      "category": "逻辑推理与边界",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "LR-021",
+      "category": "逻辑推理与边界",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "LR-031",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 564.23,
+      "total_ms": 1534.54
+    },
+    {
+      "case_id": "LR-041",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 14,
+      "cited_official_target": false,
+      "ttft_ms": 675.29,
+      "total_ms": 3062.45
+    },
+    {
+      "case_id": "LR-051",
+      "category": "逻辑推理与边界",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "LR-061",
+      "category": "逻辑推理与边界",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "LR-071",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 909.18,
+      "total_ms": 2299.3
+    },
+    {
+      "case_id": "LR-081",
+      "category": "逻辑推理与边界",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "LR-091",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 1,
+      "cited_official_target": true,
+      "ttft_ms": 579.8,
+      "total_ms": 1656.91
+    },
+    {
+      "case_id": "MH-001",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 13,
+      "cited_official_target": true,
+      "ttft_ms": 640.11,
+      "total_ms": 3508.66
+    },
+    {
+      "case_id": "MH-011",
+      "category": "多跳检索",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "MH-021",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 628.31,
+      "total_ms": 1860.7
+    },
+    {
+      "case_id": "MH-031",
+      "category": "多跳检索",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "MH-041",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 5,
+      "cited_official_target": true,
+      "ttft_ms": 650.07,
+      "total_ms": 3857.92
+    },
+    {
+      "case_id": "MH-051",
+      "category": "多跳检索",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "MH-061",
+      "category": "多跳检索",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "MH-071",
+      "category": "多跳检索",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "MH-081",
+      "category": "多跳检索",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "MH-091",
+      "category": "多跳检索",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "SIM-001",
+      "category": "相似文档",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "SIM-011",
+      "category": "相似文档",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "SIM-021",
+      "category": "相似文档",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "SIM-031",
+      "category": "相似文档",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "SIM-041",
+      "category": "相似文档",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "SIM-051",
+      "category": "相似文档",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "SIM-061",
+      "category": "相似文档",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "SIM-071",
+      "category": "相似文档",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "SIM-081",
+      "category": "相似文档",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "SIM-091",
+      "category": "相似文档",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 6,
+      "cited_official_target": true,
+      "ttft_ms": 714.67,
+      "total_ms": 2189.52
+    },
+    {
+      "case_id": "VER-001",
+      "category": "版本更新",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "VER-011",
+      "category": "版本更新",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "VER-021",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 657.07,
+      "total_ms": 1986.7
+    },
+    {
+      "case_id": "VER-031",
+      "category": "版本更新",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "VER-041",
+      "category": "版本更新",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "VER-051",
+      "category": "版本更新",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "VER-061",
+      "category": "版本更新",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "VER-071",
+      "category": "版本更新",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "VER-081",
+      "category": "版本更新",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "VER-091",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 7,
+      "cited_official_target": true,
+      "ttft_ms": 842.61,
+      "total_ms": 3158.49
+    }
+  ],
+  "qa_50_final": {
+    "total": 50,
+    "completed_pass_grounding": 44,
+    "answered_with_verified_citations": 43,
+    "abstained": 1,
+    "failed": 6,
+    "cited_official_target_rate": 0.9767,
+    "replay_integrity_pass_rate": 1.0,
+    "ttft_p50_ms": 669.48,
+    "ttft_p95_ms": 742.36,
+    "total_p50_ms": 2349.22,
+    "total_p95_ms": 3271.43,
+    "fail_breakdown": {
+      "citation_grounding_failed: 生成结果的引文不在对应原文中": 2,
+      "generation_failed: 回答服务返回的答案不符合约定格式。": 2,
+      "generation_failed: 模型服务响应超过允许的体积。": 1,
+      "generation_failed: 模型服务调用失败，请检查配置或稍后重试。": 1
+    }
+  },
+  "cases_final": [
+    {
+      "case_id": "BF-001",
+      "category": "基础事实",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "BF-006",
+      "category": "基础事实",
+      "status": "failed",
+      "error_code": "citation_grounding_failed",
+      "detail": "生成结果的引文不在对应原文中"
+    },
+    {
+      "case_id": "BF-011",
+      "category": "基础事实",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 606.0,
+      "total_ms": 2138.38
+    },
+    {
+      "case_id": "BF-016",
+      "category": "基础事实",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 2,
+      "cited_official_target": true,
+      "ttft_ms": 760.35,
+      "total_ms": 2992.18
+    },
+    {
+      "case_id": "BF-021",
+      "category": "基础事实",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 737.02,
+      "total_ms": 2275.09
+    },
+    {
+      "case_id": "BF-026",
+      "category": "基础事实",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 4,
+      "cited_official_target": true,
+      "ttft_ms": 711.21,
+      "total_ms": 2685.15
+    },
+    {
+      "case_id": "BF-031",
+      "category": "基础事实",
+      "status": "failed",
+      "error_code": "generation_failed",
+      "detail": "回答服务返回的答案不符合约定格式。"
+    },
+    {
+      "case_id": "BF-036",
+      "category": "基础事实",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 1,
+      "cited_official_target": true,
+      "ttft_ms": 683.42,
+      "total_ms": 2149.46
+    },
+    {
+      "case_id": "BF-041",
+      "category": "基础事实",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 5,
+      "cited_official_target": true,
+      "ttft_ms": 664.28,
+      "total_ms": 2131.28
+    },
+    {
+      "case_id": "BF-046",
+      "category": "基础事实",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 1,
+      "cited_official_target": true,
+      "ttft_ms": 702.11,
+      "total_ms": 2901.23
+    },
+    {
+      "case_id": "LR-001",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 6,
+      "cited_official_target": true,
+      "ttft_ms": 682.68,
+      "total_ms": 3271.43
+    },
+    {
+      "case_id": "LR-011",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 705.89,
+      "total_ms": 2880.2
+    },
+    {
+      "case_id": "LR-021",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 2,
+      "cited_official_target": true,
+      "ttft_ms": 676.69,
+      "total_ms": 2196.7
+    },
+    {
+      "case_id": "LR-031",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 1,
+      "cited_official_target": true,
+      "ttft_ms": 682.4,
+      "total_ms": 1270.52
+    },
+    {
+      "case_id": "LR-041",
+      "category": "逻辑推理与边界",
+      "status": "failed",
+      "error_code": "generation_failed",
+      "detail": "模型服务响应超过允许的体积。"
+    },
+    {
+      "case_id": "LR-051",
+      "category": "逻辑推理与边界",
+      "status": "failed",
+      "error_code": "generation_failed",
+      "detail": "模型服务调用失败，请检查配置或稍后重试。"
+    },
+    {
+      "case_id": "LR-061",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 713.0,
+      "total_ms": 1485.81
+    },
+    {
+      "case_id": "LR-071",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 4,
+      "cited_official_target": true,
+      "ttft_ms": 635.72,
+      "total_ms": 2272.06
+    },
+    {
+      "case_id": "LR-081",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 4,
+      "cited_official_target": true,
+      "ttft_ms": 625.66,
+      "total_ms": 2591.4
+    },
+    {
+      "case_id": "LR-091",
+      "category": "逻辑推理与边界",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 746.51,
+      "total_ms": 1797.61
+    },
+    {
+      "case_id": "MH-001",
+      "category": "多跳检索",
+      "status": "failed",
+      "error_code": "generation_failed",
+      "detail": "回答服务返回的答案不符合约定格式。"
+    },
+    {
+      "case_id": "MH-011",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 4,
+      "cited_official_target": true,
+      "ttft_ms": 666.48,
+      "total_ms": 2026.8
+    },
+    {
+      "case_id": "MH-021",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 4,
+      "cited_official_target": true,
+      "ttft_ms": 639.98,
+      "total_ms": 2872.32
+    },
+    {
+      "case_id": "MH-031",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 4,
+      "cited_official_target": true,
+      "ttft_ms": 711.39,
+      "total_ms": 2827.5
+    },
+    {
+      "case_id": "MH-041",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 6,
+      "cited_official_target": true,
+      "ttft_ms": 647.98,
+      "total_ms": 2242.45
+    },
+    {
+      "case_id": "MH-051",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 1,
+      "cited_official_target": true,
+      "ttft_ms": 654.92,
+      "total_ms": 1365.43
+    },
+    {
+      "case_id": "MH-061",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 5,
+      "cited_official_target": true,
+      "ttft_ms": 625.72,
+      "total_ms": 3202.92
+    },
+    {
+      "case_id": "MH-071",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 2,
+      "cited_official_target": true,
+      "ttft_ms": 679.56,
+      "total_ms": 2972.14
+    },
+    {
+      "case_id": "MH-081",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 2,
+      "cited_official_target": true,
+      "ttft_ms": 649.72,
+      "total_ms": 1761.32
+    },
+    {
+      "case_id": "MH-091",
+      "category": "多跳检索",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 4,
+      "cited_official_target": true,
+      "ttft_ms": 742.36,
+      "total_ms": 1907.92
+    },
+    {
+      "case_id": "SIM-001",
+      "category": "相似文档",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 4,
+      "cited_official_target": true,
+      "ttft_ms": 669.03,
+      "total_ms": 2596.04
+    },
+    {
+      "case_id": "SIM-011",
+      "category": "相似文档",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 6,
+      "cited_official_target": false,
+      "ttft_ms": 638.63,
+      "total_ms": 2289.79
+    },
+    {
+      "case_id": "SIM-021",
+      "category": "相似文档",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 6,
+      "cited_official_target": true,
+      "ttft_ms": 572.44,
+      "total_ms": 2893.83
+    },
+    {
+      "case_id": "SIM-031",
+      "category": "相似文档",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 5,
+      "cited_official_target": true,
+      "ttft_ms": 645.2,
+      "total_ms": 2903.69
+    },
+    {
+      "case_id": "SIM-041",
+      "category": "相似文档",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 4,
+      "cited_official_target": true,
+      "ttft_ms": 608.69,
+      "total_ms": 2649.93
+    },
+    {
+      "case_id": "SIM-051",
+      "category": "相似文档",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 705.63,
+      "total_ms": 1861.22
+    },
+    {
+      "case_id": "SIM-061",
+      "category": "相似文档",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 2,
+      "cited_official_target": true,
+      "ttft_ms": 658.33,
+      "total_ms": 2245.45
+    },
+    {
+      "case_id": "SIM-071",
+      "category": "相似文档",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 2,
+      "cited_official_target": true,
+      "ttft_ms": 669.48,
+      "total_ms": 1660.03
+    },
+    {
+      "case_id": "SIM-081",
+      "category": "相似文档",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 654.52,
+      "total_ms": 3242.44
+    },
+    {
+      "case_id": "SIM-091",
+      "category": "相似文档",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 6,
+      "cited_official_target": true,
+      "ttft_ms": 741.12,
+      "total_ms": 3385.38
+    },
+    {
+      "case_id": "VER-001",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 8,
+      "cited_official_target": true,
+      "ttft_ms": 645.1,
+      "total_ms": 3060.68
+    },
+    {
+      "case_id": "VER-011",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 687.3,
+      "total_ms": 2349.22
+    },
+    {
+      "case_id": "VER-021",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 5,
+      "cited_official_target": true,
+      "ttft_ms": 673.01,
+      "total_ms": 2224.67
+    },
+    {
+      "case_id": "VER-031",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 3,
+      "cited_official_target": true,
+      "ttft_ms": 636.42,
+      "total_ms": 1637.06
+    },
+    {
+      "case_id": "VER-041",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 2,
+      "cited_official_target": true,
+      "ttft_ms": 714.77,
+      "total_ms": 3273.91
+    },
+    {
+      "case_id": "VER-051",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 5,
+      "cited_official_target": true,
+      "ttft_ms": 683.29,
+      "total_ms": 3263.18
+    },
+    {
+      "case_id": "VER-061",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 5,
+      "cited_official_target": true,
+      "ttft_ms": 668.25,
+      "total_ms": 2800.23
+    },
+    {
+      "case_id": "VER-071",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 4,
+      "cited_official_target": true,
+      "ttft_ms": 644.78,
+      "total_ms": 2242.91
+    },
+    {
+      "case_id": "VER-081",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": true,
+      "citation_count": 0,
+      "cited_official_target": false,
+      "ttft_ms": 649.48,
+      "total_ms": 1617.63
+    },
+    {
+      "case_id": "VER-091",
+      "category": "版本更新",
+      "status": "completed",
+      "abstained": false,
+      "citation_count": 5,
+      "cited_official_target": true,
+      "ttft_ms": 681.37,
+      "total_ms": 2985.0
+    }
+  ]
+}

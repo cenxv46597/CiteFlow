@@ -1,0 +1,213 @@
+{
+  "benchmark_name": "Bank RAG Benchmark (SJTU-Suzhou Open-Source Corpus, CC BY 4.0)",
+  "source_repository": "https://github.com/sjtu-suzhou-ai-zhiwei-tech/bank-rag-benchmark",
+  "environment": {
+    "database": "PostgreSQL 17 + pgvector 0.8.6 (HNSW + GIN tsvector)",
+    "embedding_model": "text-embedding-v4",
+    "embedding_dimensions": 1024,
+    "generation_model": "deepseek-flash",
+    "chunk_size": 600,
+    "chunk_overlap": 60,
+    "character_v1_chunks": 499,
+    "structure_v2_chunks": 1024,
+    "total_embedded_texts": 562,
+    "total_generation_calls": 62
+  },
+  "retrieval_ablation_450_cases": {
+    "A_character_v1_pgvector_hnsw": {
+      "total_cases": 450,
+      "any_doc_hit_at_5": 0.9422,
+      "doc_coverage_at_5": 0.6671,
+      "doc_coverage_at_10": 0.8042,
+      "all_target_docs_recall_at_5": 0.3489,
+      "all_target_docs_recall_at_10": 0.5578,
+      "mrr_at_5": 0.803,
+      "pg_query_p50_ms": 212.78,
+      "pg_query_p95_ms": 570.43,
+      "by_category": {
+        "基础事实": {
+          "count": 50,
+          "any_doc_hit_at_5": 0.88,
+          "doc_coverage_at_5": 0.87,
+          "all_target_docs_recall_at_10": 0.94
+        },
+        "多跳检索": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.95,
+          "doc_coverage_at_5": 0.6895,
+          "all_target_docs_recall_at_10": 0.6
+        },
+        "版本更新": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.99,
+          "doc_coverage_at_5": 0.6273,
+          "all_target_docs_recall_at_10": 0.27
+        },
+        "相似文档": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.96,
+          "doc_coverage_at_5": 0.6508,
+          "all_target_docs_recall_at_10": 0.63
+        },
+        "逻辑推理与边界": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.9,
+          "doc_coverage_at_5": 0.5992,
+          "all_target_docs_recall_at_10": 0.54
+        }
+      }
+    },
+    "B_character_v1_pg_hybrid_rrf": {
+      "total_cases": 450,
+      "any_doc_hit_at_5": 0.9622,
+      "doc_coverage_at_5": 0.7394,
+      "doc_coverage_at_10": 0.8281,
+      "all_target_docs_recall_at_5": 0.4556,
+      "all_target_docs_recall_at_10": 0.5911,
+      "mrr_at_5": 0.852,
+      "pg_query_p50_ms": 258.53,
+      "pg_query_p95_ms": 660.88,
+      "by_category": {
+        "基础事实": {
+          "count": 50,
+          "any_doc_hit_at_5": 0.96,
+          "doc_coverage_at_5": 0.95,
+          "all_target_docs_recall_at_10": 0.96
+        },
+        "多跳检索": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.98,
+          "doc_coverage_at_5": 0.7548,
+          "all_target_docs_recall_at_10": 0.58
+        },
+        "版本更新": {
+          "count": 100,
+          "any_doc_hit_at_5": 1.0,
+          "doc_coverage_at_5": 0.7037,
+          "all_target_docs_recall_at_10": 0.28
+        },
+        "相似文档": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.97,
+          "doc_coverage_at_5": 0.7334,
+          "all_target_docs_recall_at_10": 0.73
+        },
+        "逻辑推理与边界": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.9,
+          "doc_coverage_at_5": 0.6603,
+          "all_target_docs_recall_at_10": 0.59
+        }
+      }
+    },
+    "C_structure_v2_pgvector_hnsw": {
+      "total_cases": 450,
+      "any_doc_hit_at_5": 0.9667,
+      "doc_coverage_at_5": 0.649,
+      "doc_coverage_at_10": 0.7728,
+      "all_target_docs_recall_at_5": 0.3133,
+      "all_target_docs_recall_at_10": 0.4756,
+      "mrr_at_5": 0.8803,
+      "pg_query_p50_ms": 213.67,
+      "pg_query_p95_ms": 683.66,
+      "by_category": {
+        "基础事实": {
+          "count": 50,
+          "any_doc_hit_at_5": 0.98,
+          "doc_coverage_at_5": 0.96,
+          "all_target_docs_recall_at_10": 0.98
+        },
+        "多跳检索": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.98,
+          "doc_coverage_at_5": 0.6498,
+          "all_target_docs_recall_at_10": 0.5
+        },
+        "版本更新": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.99,
+          "doc_coverage_at_5": 0.5555,
+          "all_target_docs_recall_at_10": 0.18
+        },
+        "相似文档": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.98,
+          "doc_coverage_at_5": 0.6304,
+          "all_target_docs_recall_at_10": 0.49
+        },
+        "逻辑推理与边界": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.91,
+          "doc_coverage_at_5": 0.6048,
+          "all_target_docs_recall_at_10": 0.48
+        }
+      }
+    },
+    "D_structure_v2_pg_hybrid_rrf": {
+      "total_cases": 450,
+      "any_doc_hit_at_5": 0.9689,
+      "doc_coverage_at_5": 0.6775,
+      "doc_coverage_at_10": 0.7855,
+      "all_target_docs_recall_at_5": 0.36,
+      "all_target_docs_recall_at_10": 0.5133,
+      "mrr_at_5": 0.8621,
+      "pg_query_p50_ms": 253.75,
+      "pg_query_p95_ms": 442.53,
+      "by_category": {
+        "基础事实": {
+          "count": 50,
+          "any_doc_hit_at_5": 0.96,
+          "doc_coverage_at_5": 0.94,
+          "all_target_docs_recall_at_10": 0.98
+        },
+        "多跳检索": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.97,
+          "doc_coverage_at_5": 0.7263,
+          "all_target_docs_recall_at_10": 0.58
+        },
+        "版本更新": {
+          "count": 100,
+          "any_doc_hit_at_5": 1.0,
+          "doc_coverage_at_5": 0.583,
+          "all_target_docs_recall_at_10": 0.23
+        },
+        "相似文档": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.99,
+          "doc_coverage_at_5": 0.6623,
+          "all_target_docs_recall_at_10": 0.58
+        },
+        "逻辑推理与边界": {
+          "count": 100,
+          "any_doc_hit_at_5": 0.92,
+          "doc_coverage_at_5": 0.6073,
+          "all_target_docs_recall_at_10": 0.43
+        }
+      }
+    }
+  },
+  "live_sse_qa_evaluation": {
+    "sample_denominator": 50,
+    "completed_pass_grounding_count": 19,
+    "citation_grounding_intercepted_count": 12,
+    "non_abstained_count": 7,
+    "abstained_count": 12,
+    "cited_official_target_doc_rate": 1.0,
+    "replay_bundle_integrity_pass_rate": 1.0,
+    "latency_comparison": {
+      "sync_blocking_n": 8,
+      "sync_blocking_failed_n": 4,
+      "sync_blocking_p50_ms": 3078.81,
+      "sync_blocking_p95_ms": 8974.53,
+      "sse_stream_ttft_p50_ms": 2263.55,
+      "sse_stream_ttft_p95_ms": 3180.15,
+      "sse_stream_total_p50_ms": 3140.86,
+      "sse_stream_total_p95_ms": 3693.15
+    }
+  },
+  "notes": [
+    "retrieval_ablation_450_cases 为修复 to_tsquery('simple', ...) 冒号二次分词 Bug 为 CAST(:tsq AS tsquery) 后的全量 PostgreSQL 17 实测结果（100% 复用持久向量缓存，0 额外 API 费用）。",
+    "live_sse_qa_evaluation 与 latency_comparison 来自前一次带线上 deepseek-flash 实测的运行记录（当时 pg_hybrid 尚未修复 tsquery 冒号问题，实际等效于 structure-v2 + pgvector 召回）；因预算控制未重复调用生成模型。"
+  ]
+}
